@@ -29,3 +29,18 @@ class TestServerPages(unittest.TestCase):
         from locamask.server import demo_html as _demo
         page = _demo(_LS(True, "school-gate", 8.84979, 7.87825))
         self.assertIn("school-gate", page); self.assertIn("8.84979", page); self.assertIn("LocaMask", page)
+
+class TestServerDemoAssets(unittest.TestCase):
+    def test_demo_assets_served(self):
+        import threading as _t, urllib.request as _u
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d); store = StateStore(base/"s.json", base/"h.json")
+            srv = make_server("127.0.0.1", 0, store); port = srv.server_address[1]
+            t = _t.Thread(target=srv.serve_forever, daemon=True); t.start()
+            try:
+                js = _u.urlopen(f"http://127.0.0.1:{port}/demo/demo.js", timeout=5).read().decode()
+                self.assertIn("getCurrentPosition", js)
+                html = _u.urlopen(f"http://127.0.0.1:{port}/demo", timeout=5).read().decode()
+                self.assertIn("What location does this page see", html)
+            finally:
+                srv.shutdown(); srv.server_close()

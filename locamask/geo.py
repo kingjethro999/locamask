@@ -15,3 +15,16 @@ def initial_bearing_deg(lat1, lon1, lat2, lon2) -> float:
     y = math.sin(math.radians(float(lon2)-float(lon1))) * math.cos(math.radians(float(lat2)))
     x = math.cos(math.radians(float(lat1)))*math.sin(math.radians(float(lat2))) - math.sin(math.radians(float(lat1)))*math.cos(math.radians(float(lat2)))*math.cos(math.radians(float(lon2)-float(lon1)))
     return (math.degrees(math.atan2(y, x)) + 360.0) % 360.0
+
+def destination_point(latitude, longitude, bearing_deg, distance_km) -> tuple[float, float]:
+    """Point reached travelling distance_km from (lat,lon) at bearing."""
+    lat, lon = validate_pair(latitude, longitude)
+    if float(distance_km) < 0:
+        raise ValidationError("distance must be >= 0")
+    d = float(distance_km) / EARTH_RADIUS_KM
+    t = math.radians(float(bearing_deg))
+    p1, l1 = math.radians(lat), math.radians(lon)
+    sin_p2 = math.sin(p1)*math.cos(d) + math.cos(p1)*math.sin(d)*math.cos(t)
+    p2 = math.asin(max(-1.0, min(1.0, sin_p2)))
+    l2 = l1 + math.atan2(math.sin(t)*math.sin(d)*math.cos(p1), math.cos(d)-math.sin(p1)*math.sin(p2))
+    return round(math.degrees(p2), 5), round(wrap_longitude(math.degrees(l2)), 5)

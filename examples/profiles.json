@@ -1,0 +1,9 @@
+{
+  "format": "locamask-export",
+  "version": "example",
+  "profiles": [
+    {"name": "library", "latitude": 8.8571, "longitude": 7.90642, "note": "Example only — edit freely", "builtin": false},
+    {"name": "sports-complex", "latitude": 8.84402, "longitude": 7.92118, "note": "Example only — edit freely", "builtin": false}
+  ],
+  "state": null
+}

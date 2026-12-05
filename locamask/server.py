@@ -49,3 +49,19 @@ def make_handler(store: StateStore):
             except Exception as exc:  # keep server alive, report JSON error
                 self._json(500, {"error": str(exc)})
     return Handler
+
+def make_server(host="127.0.0.1", port=8765, store=None) -> ThreadingHTTPServer:
+    if host not in ALLOWED_HOSTS:
+        raise ValidationError(f"refusing to bind non-localhost host {host!r} (privacy: localhost only)")
+    return ThreadingHTTPServer((host, int(port)), make_handler(store or StateStore()))
+
+def serve(host="127.0.0.1", port=8765, store=None) -> None:
+    server = make_server(host, port, store)
+    actual_host, actual_port = server.server_address[:2]
+    print(f"locamask: serving http://{actual_host}:{actual_port}/location (Ctrl-C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()

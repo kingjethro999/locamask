@@ -95,3 +95,9 @@ class TestCliJsonDoctor(CliCase):
         import json as _json
         code, out, _ = self.run_cli("doctor", "--json"); self.assertEqual(code, 0)
         names = {c["name"] for c in _json.loads(out)["checks"]}; self.assertIn("python", names)
+
+class TestCliJsonPresetList(CliCase):
+    def test_preset_list_json(self):
+        import json as _json
+        code, out, _ = self.run_cli("preset", "list", "--json"); self.assertEqual(code, 0)
+        names = {p["name"] for p in _json.loads(out)["presets"]}; self.assertIn("brothers-school", names)

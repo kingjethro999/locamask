@@ -50,6 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = pp.add_parser("remove", help="remove a user preset (not built-ins)"); sp.add_argument("name"); sp.set_defaults(func=cmd_preset_remove)
     p = sub.add_parser("random", help="pick a random point within N km ('near horizons')"); p.add_argument("--near", help="LAT,LON centre (default: current location)"); p.add_argument("--within-km", type=float, default=5.0); p.add_argument("--seed", type=int, default=None); p.add_argument("--activate", action="store_true", help="also turn mask ON there"); p.set_defaults(func=cmd_random)
     p = sub.add_parser("nearby", help="list presets nearest to LAT,LON by distance"); p.add_argument("coordinates", nargs="+"); p.add_argument("--limit", type=int, default=5); p.set_defaults(func=cmd_nearby)
+    p = sub.add_parser("history", help="show recent mask changes"); p.add_argument("--limit", type=int, default=20); p.set_defaults(func=cmd_history)
     return parser
 
 def main(argv=None) -> int:
@@ -148,6 +149,15 @@ def cmd_nearby(args) -> int:
     for prof in ranked[: args.limit]:
         d = haversine_km(lat, lon, prof.latitude, prof.longitude)
         print(f"{d:9.2f} km  {prof.name:20s} {format_coordinates(prof.latitude, prof.longitude)}")
+    return 0
+
+
+def cmd_history(args) -> int:
+    entries = _store().history(args.limit)
+    if not entries: print("No history yet. Use `locamask set ...` or `locamask preset use ...` first."); return 0
+    for e in entries:
+        where = format_coordinates(e["latitude"], e["longitude"]) if e.get("latitude") is not None else "-"
+        print(f"{e.get('timestamp','?')}  {e.get('action','?'):10s} {e.get('profile_name') or '-':18s} {where}  {e.get('message','')}")
     return 0
 
 if __name__ == "__main__":

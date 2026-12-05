@@ -1,3 +1,3 @@
 """LocaMask — locally mask your browser/application location (educational)."""
-__version__ = "0.10.3"
+__version__ = "0.10.4"
 __all__ = ["__version__"]

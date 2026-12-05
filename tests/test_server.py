@@ -22,3 +22,10 @@ class TestServer(unittest.TestCase):
                 srv.shutdown(); srv.server_close()
             with self.assertRaises(Exception): make_server("0.0.0.0", 0, store)
 if __name__ == "__main__": unittest.main()
+
+class TestServerPages(unittest.TestCase):
+    def test_demo_page_payload(self):
+        from locamask.models import LocationState as _LS
+        from locamask.server import demo_html as _demo
+        page = _demo(_LS(True, "school-gate", 8.84979, 7.87825))
+        self.assertIn("school-gate", page); self.assertIn("8.84979", page); self.assertIn("LocaMask", page)

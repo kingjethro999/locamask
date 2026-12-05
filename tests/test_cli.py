@@ -113,3 +113,10 @@ class TestCliPresetSearch(CliCase):
         _, out, _ = self.run_cli("preset", "search", "school"); self.assertIn("school-gate", self.run_cli("preset","search","school")[1])
         _, out, _ = self.run_cli("preset", "search", "brother"); self.assertIn("brothers-school", out)
         _, out, _ = self.run_cli("preset", "search", "zzzz"); self.assertIn("No presets matching", out)
+
+class TestCliHistoryJson(CliCase):
+    def test_history_json(self):
+        import json as _json
+        self.run_cli("preset", "use", "lagos")
+        _, out, _ = self.run_cli("history", "--json")
+        data = _json.loads(out); self.assertEqual(data["history"][0]["profile_name"], "lagos")

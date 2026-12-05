@@ -31,3 +31,21 @@ location) are understood and documented, not hidden.
 Understanding this table is the core security lesson of the project:
 "location" is not one thing. LocaMask deliberately solves the first row
 locally and transparently, and refuses to pretend to solve the rest.
+
+## 3. Design choices
+
+- **Python CLI, standard library only.** Runs on the school PC without
+  downloads; no supply-chain risk. Commands mirror git-like verbs
+  (`preset use`, `status`, `history`, `export/import`) so the tool is
+  immediately familiar.
+- **Browser extension (Manifest V3), not a proxy.** `content.js` injects
+  `page.js` into the page world, where it replaces `navigator.geolocation`
+  (get/watch/clear + permission state). A MITM proxy would fight HTTPS
+  certificate pinning and break honest pass-through when the mask is off;
+  the extension is reversible and auditable.
+- **Localhost JSON server (`127.0.0.1` only, enforced in code)** so local
+  programs can read the same masked state as websites.
+- **Private storage:** profiles/state/history as atomic JSON files with
+  `0600` permissions in the user's own config dirs; history capped at 500.
+- **Presets + "near horizons":** named places (built-ins from the brief)
+  plus uniform random points within N km (seedable for reproducible demos).

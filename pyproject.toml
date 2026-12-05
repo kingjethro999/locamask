@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "locamask"
+version = "0.7.0"
+description = "Locally mask/toggle your reported location (CLI + browser extension). Educational cyber-security project."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "King Jethro" }]
+keywords = ["geolocation", "privacy", "cli", "browser-extension", "cybersecurity", "location-masking"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/kingjethro999/locamask"
+Source = "https://github.com/kingjethro999/locamask"
+Issues = "https://github.com/kingjethro999/locamask/issues"
+
+[project.scripts]
+locamask = "locamask.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["locamask*"]

@@ -55,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = pp.add_parser("remove", help="remove a user preset (not built-ins)"); sp.add_argument("name"); sp.set_defaults(func=cmd_preset_remove)
     p = sub.add_parser("random", help="pick a random point within N km ('near horizons')"); p.add_argument("--near", help="LAT,LON centre (default: current location)"); p.add_argument("--within-km", type=float, default=5.0); p.add_argument("--seed", type=int, default=None); p.add_argument("--activate", action="store_true", help="also turn mask ON there"); p.set_defaults(func=cmd_random)
     p = sub.add_parser("nearby", help="list presets nearest to LAT,LON by distance"); p.add_argument("coordinates", nargs="+"); p.add_argument("--limit", type=int, default=5); p.set_defaults(func=cmd_nearby)
-    p = sub.add_parser("history", help="show recent mask changes"); p.add_argument("--limit", type=int, default=20); p.set_defaults(func=cmd_history)
+    p = sub.add_parser("history", help="show recent mask changes"); p.add_argument("--limit", type=int, default=20); p.add_argument("--clear", action="store_true", help="clear history instead of printing it"); p.set_defaults(func=cmd_history)
     p = sub.add_parser("export", help="export user presets + state as JSON (stdout or --output)"); p.add_argument("--output", "-o", default=None); p.set_defaults(func=cmd_export)
     p = sub.add_parser("import", help="import JSON from `locamask export` (file or - for stdin)"); p.add_argument("file"); p.set_defaults(func=cmd_import)
     p = sub.add_parser("init", help="create config/state directories"); p.set_defaults(func=cmd_init)
@@ -171,6 +171,8 @@ def cmd_nearby(args) -> int:
 
 
 def cmd_history(args) -> int:
+    if getattr(args, "clear", False):
+        _store().clear_history(); print("History cleared."); return 0
     entries = _store().history(args.limit)
     if not entries: print("No history yet. Use `locamask set ...` or `locamask preset use ...` first."); return 0
     for e in entries:

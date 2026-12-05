@@ -70,3 +70,15 @@ class TestCliExportImportInit(CliCase):
         self.run_cli("preset", "use", "abuja")
         self.assertEqual(self.run_cli("reset")[0], 0)
         _, out, _ = self.run_cli("status"); self.assertIn("OFF", out)
+
+class TestCliMisc(CliCase):
+    def test_doctor_runs(self):
+        code, out, _ = self.run_cli("doctor"); self.assertEqual(code, 0); self.assertIn("python", out)
+    def test_extension_path(self):
+        code, out, _ = self.run_cli("extension-path"); self.assertEqual(code, 0); self.assertTrue(out.strip().endswith("extension"))
+    def test_completion(self):
+        _, out, _ = self.run_cli("completion", "bash"); self.assertIn("_locamask", out)
+    def test_browser_unknown_rejected(self):
+        self.assertEqual(self.run_cli("browser", "--browser", "netscape")[0], 2)
+    def test_serve_bad_host_rejected(self):
+        self.assertEqual(self.run_cli("serve", "--host", "0.0.0.0")[0], 2)

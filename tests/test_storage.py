@@ -12,6 +12,6 @@ class TestStorage(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
     def test_corrupt_json_raises(self):
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d)/"x.json"; p.write_text("not json")
+            p = Path(d)/"x.json"; p.write_text("not json", encoding="utf-8")
             with self.assertRaises(Exception): read_json(p)
 if __name__ == "__main__": unittest.main()

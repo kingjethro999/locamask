@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from locamask.browser import build_launch_command, detect_browsers, launch
 class TestBrowser(unittest.TestCase):
@@ -7,7 +8,7 @@ class TestBrowser(unittest.TestCase):
             self.assertEqual(detect_browsers(), {})
     def test_chromium_command_loads_extension(self):
         cmd = build_launch_command("chromium", "/usr/bin/chromium", "https://example.com", "/tmp/ext")
-        self.assertIn("--load-extension=/tmp/ext", cmd); self.assertEqual(cmd[-1], "https://example.com")
+        self.assertIn("--load-extension=" + str(Path("/tmp/ext")), cmd); self.assertEqual(cmd[-1], "https://example.com")
     def test_firefox_command_has_no_load_extension(self):
         cmd = build_launch_command("firefox", "/usr/bin/firefox", "https://example.com", "/tmp/ext")
         self.assertFalse(any(a.startswith("--load-extension") for a in cmd))

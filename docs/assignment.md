@@ -18,3 +18,16 @@ Success criteria: (a) one command toggles the mask; (b) a website reading
 geolocation sees the masked coordinates; (c) local apps can query the same
 state; (d) nothing leaves the machine; (e) limits (notably IP-based
 location) are understood and documented, not hidden.
+
+## 2. Background: how websites know where you are
+
+| Signal | How it works | Masked by LocaMask? |
+|---|---|---|
+| `navigator.geolocation` | Browser/OS GPS/Wi-Fi fix; permission-gated | **Yes** — extension override |
+| IP geolocation | ISP IP → city database lookup | No — needs a remote VPN/proxy exit |
+| Timezone/locale | OS settings & headers | No (documented mismatch risk) |
+| Network timing / history | Latency, past visits, account data | No |
+
+Understanding this table is the core security lesson of the project:
+"location" is not one thing. LocaMask deliberately solves the first row
+locally and transparently, and refuses to pretend to solve the rest.

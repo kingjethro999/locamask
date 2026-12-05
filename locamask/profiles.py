@@ -45,3 +45,25 @@ def save_user_profile(profile: Profile, path=None) -> Profile:
     user[name] = Profile(name, profile.latitude, profile.longitude, profile.note, False)
     storage.write_json(_user_file(path), {k: v.to_dict() for k, v in sorted(user.items())})
     return user[name]
+
+def remove_user_profile(name: str, path=None) -> Profile:
+    key = normalize_name(name)
+    if any(p.name == key for p in BUILTIN_PROFILES):
+        raise ValidationError(f"{key!r} is a built-in preset and cannot be removed")
+    user = load_user_profiles(path)
+    if key not in user:
+        raise NotFoundError(f"no user profile named {key!r}")
+    removed = user.pop(key)
+    storage.write_json(_user_file(path), {k: v.to_dict() for k, v in sorted(user.items())})
+    return removed
+
+def list_profiles(path=None) -> list[Profile]:
+    merged = {p.name: p for p in BUILTIN_PROFILES}
+    merged.update(load_user_profiles(path))  # user profiles win on name clash
+    return [merged[k] for k in sorted(merged)]
+
+def get_profile(name: str, path=None) -> Profile:
+    key = normalize_name(name)
+    for prof in list_profiles(path):
+        if prof.name == key: return prof
+    raise NotFoundError(f"unknown profile {key!r} (try `locamask preset list`)")

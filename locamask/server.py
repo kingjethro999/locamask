@@ -2,12 +2,22 @@
 from __future__ import annotations
 import html, json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 from .errors import ValidationError
 from . import profiles as profiles_mod
 from .state import StateStore
 
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+
+# Static demo page (repo demo/ folder); falls back to demo_html() when the
+# package is installed without the repo checkout.
+DEMO_ASSETS = {
+    "/demo": ("index.html", "text/html; charset=utf-8"),
+    "/demo/index.html": ("index.html", "text/html; charset=utf-8"),
+    "/demo/demo.js": ("demo.js", "text/javascript; charset=utf-8"),
+    "/demo/demo.css": ("demo.css", "text/css; charset=utf-8"),
+}
 
 def location_payload(state) -> dict:
     return {
@@ -47,17 +57,27 @@ def make_handler(store: StateStore):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers(); self.wfile.write(body)
-        def _html(self, code, text):
-            body = text.encode()
+        def _bytes(self, code, body, content_type):
             self.send_response(code)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
+        def _html(self, code, text):
+            self._bytes(code, text.encode(), "text/html; charset=utf-8")
         def do_GET(self):
             parsed = urlparse(self.path)
             try:
-                if parsed.path in ("/", "/demo"):
+                if parsed.path == "/":
                     self._html(200, demo_html(store.load()))
+                elif parsed.path in DEMO_ASSETS:
+                    filename, ctype = DEMO_ASSETS[parsed.path]
+                    asset = Path(__file__).resolve().parent.parent / "demo" / filename
+                    if asset.is_file():
+                        self._bytes(200, asset.read_bytes(), ctype)
+                    elif filename == "index.html":
+                        self._html(200, demo_html(store.load()))
+                    else:
+                        self._json(404, {"error": "demo asset not available in this install"})
                 elif parsed.path == "/health":
                     self._json(200, {"status": "ok", "service": "locamask"})
                 elif parsed.path == "/location":

@@ -59,6 +59,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("serve", help="serve current location as JSON on localhost"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8765); p.set_defaults(func=cmd_serve)
     p = sub.add_parser("browser", help="launch a browser with the extension loaded"); p.add_argument("--browser", default=None, help="google-chrome|chromium|microsoft-edge|brave|firefox"); p.add_argument("--url", default="https://maps.google.com"); p.set_defaults(func=cmd_browser)
     p = sub.add_parser("extension-path", help="print path to the browser extension folder"); p.set_defaults(func=cmd_extension_path)
+    p = sub.add_parser("completion", help="print shell completion script"); p.add_argument("shell", choices=["bash", "zsh"]); p.set_defaults(func=cmd_completion)
     return parser
 
 def main(argv=None) -> int:
@@ -235,6 +236,12 @@ def cmd_browser(args) -> int:
 def cmd_extension_path(args) -> int:
     from .browser import extension_dir
     print(extension_dir()); return 0
+
+
+def cmd_completion(args) -> int:
+    from .completion import BASH_COMPLETION, ZSH_COMPLETION
+    print(BASH_COMPLETION if args.shell == "bash" else ZSH_COMPLETION, end="")
+    return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

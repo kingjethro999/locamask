@@ -56,6 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("init", help="create config/state directories"); p.set_defaults(func=cmd_init)
     p = sub.add_parser("reset", help="clear mask state and history"); p.set_defaults(func=cmd_reset)
     p = sub.add_parser("doctor", help="diagnose environment (python, config, extension, browser)"); p.set_defaults(func=cmd_doctor)
+    p = sub.add_parser("serve", help="serve current location as JSON on localhost"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8765); p.set_defaults(func=cmd_serve)
     return parser
 
 def main(argv=None) -> int:
@@ -215,6 +216,11 @@ def cmd_doctor(args) -> int:
     checks = run_checks(_store())
     print(format_report(checks))
     return 1 if any(c["status"] == "fail" for c in checks) else 0
+
+
+def cmd_serve(args) -> int:
+    from .server import serve
+    serve(host=args.host, port=args.port, store=_store()); return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

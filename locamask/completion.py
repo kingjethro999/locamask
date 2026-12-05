@@ -10,3 +10,9 @@ ZSH_COMPLETION = """#compdef locamask
 _locamask() { local -a commands; commands=(%s); _arguments '1:command:($commands)' '*::arg:_normal' }
 compdef _locamask locamask
 """ % " ".join(f"{c}" for c in COMMANDS)
+
+POWERSHELL_COMPLETION = """Register-ArgumentCompleter -CommandName locamask -ScriptBlock {
+    param($wordToComplete)
+    '%s'.Split(' ') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) }
+}
+""" % " ".join(COMMANDS)

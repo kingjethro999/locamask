@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use LocaMask in academic work, please cite it as below."
+title: "LocaMask"
+abstract: >-
+  Locally toggle/mask browser- and app-reported location with a Python CLI
+  and a Manifest V3 browser extension. Educational cyber-security project
+  (masks navigator.geolocation and localhost JSON; not IP geolocation).
+url: "https://github.com/kingjethro999/locamask"
+repository-code: "https://github.com/kingjethro999/locamask"
+authors:
+  - family-names: "Jethro"
+    given-names: "King"
+version: "0.12.1"
+date-released: "2026-12-05"
+license: "MIT"
+keywords:
+  - geolocation
+  - privacy
+  - cybersecurity
+  - browser-extension

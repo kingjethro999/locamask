@@ -28,3 +28,14 @@ def destination_point(latitude, longitude, bearing_deg, distance_km) -> tuple[fl
     p2 = math.asin(max(-1.0, min(1.0, sin_p2)))
     l2 = l1 + math.atan2(math.sin(t)*math.sin(d)*math.cos(p1), math.cos(d)-math.sin(p1)*math.sin(p2))
     return round(math.degrees(p2), 5), round(wrap_longitude(math.degrees(l2)), 5)
+
+def random_within_radius(latitude, longitude, radius_km, rng=None, seed=None) -> tuple[float, float]:
+    """Uniformly random point within radius_km (the 'near horizons' picker)."""
+    lat, lon = validate_pair(latitude, longitude)
+    radius = float(radius_km)
+    if not math.isfinite(radius) or radius <= 0:
+        raise ValidationError("radius must be a positive number of kilometres")
+    rand = rng if rng is not None else random.Random(seed)
+    picked = destination_point(lat, lon, rand.uniform(0, 360), radius * math.sqrt(rand.random()))
+    # destination_point rounds; re-validate the result stays in range
+    return validate_pair(picked[0], validate_longitude(picked[1]))

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LocaMask</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>LocaMask</h1>
+    <p class="hint">Sets the location websites see via
+      <code>navigator.geolocation</code>. Does <strong>not</strong> hide
+      IP-based location — use a VPN for that.</p>
+
+    <label class="row toggle-row">
+      <span>Mask location</span>
+      <input id="enabled" type="checkbox">
+    </label>
+
+    <label>Preset
+      <select id="preset"></select>
+    </label>
+
+    <label>Latitude <input id="latitude" type="number" step="any" min="-90" max="90"></label>
+    <label>Longitude <input id="longitude" type="number" step="any" min="-180" max="180"></label>
+    <label>Accuracy (metres) <input id="accuracy" type="number" step="any" min="0"></label>
+
+    <p id="error" role="alert"></p>
+    <p id="status"></p>
+    <button id="save" type="button">Save &amp; apply</button>
+    <p class="hint">Reload open tabs after saving. Mirrors
+      <code>locamask preset use …</code> / <code>locamask set …</code>.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

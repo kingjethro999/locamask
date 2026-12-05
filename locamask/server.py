@@ -58,7 +58,7 @@ def make_server(host="127.0.0.1", port=8765, store=None) -> ThreadingHTTPServer:
 def serve(host="127.0.0.1", port=8765, store=None) -> None:
     server = make_server(host, port, store)
     actual_host, actual_port = server.server_address[:2]
-    print(f"locamask: serving http://{actual_host}:{actual_port}/location (Ctrl-C to stop)")
+    print(f"locamask: serving http://{actual_host}:{actual_port}/location (Ctrl-C to stop)", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

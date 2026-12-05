@@ -36,3 +36,35 @@ class StateStore:
     def history(self, limit: int = 20) -> list[dict]:
         entries = storage.read_json(self.history_file, default=[])
         return list(reversed(entries))[: max(0, int(limit))] if isinstance(entries, list) else []
+
+    def activate(self, profile: Profile, accuracy_m: float = 25.0) -> LocationState:
+        state = LocationState(True, profile.name, profile.latitude, profile.longitude, float(accuracy_m))
+        self.save(state)
+        self.record("activate", profile.name, profile.latitude, profile.longitude, profile.note)
+        return state
+
+    def activate_coordinates(self, latitude, longitude, label: str = "custom", accuracy_m: float = 25.0) -> LocationState:
+        lat, lon = validate_pair(latitude, longitude)
+        return self.activate(Profile(label, lat, lon), accuracy_m)
+
+    def deactivate(self, message: str = "mask toggled off") -> LocationState:
+        state = self.load(); state.enabled = False
+        self.save(state)
+        self.record("deactivate", state.profile_name, state.latitude, state.longitude, message)
+        return state
+
+    def toggle(self, profile: Optional[Profile] = None) -> LocationState:
+        current = self.load()
+        if current.enabled:
+            return self.deactivate()
+        if profile is not None:
+            return self.activate(profile)
+        if current.profile_name and current.latitude is not None:
+            return self.activate(Profile(current.profile_name, current.latitude, current.longitude))
+        raise ValidationError("nothing to toggle on: set a location or preset first (e.g. `locamask preset use school-gate`)")
+
+    def reset(self) -> None:
+        for f in (self.state_file, self.history_file):
+            try: Path(f).unlink()
+            except FileNotFoundError: pass
+        self.record("reset", message="locamask state cleared")

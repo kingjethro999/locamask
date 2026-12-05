@@ -11,7 +11,7 @@ def run_checks(store=None) -> list[dict]:
     checks = []
     def add(name, status, detail): checks.append({"name": name, "status": status, "detail": detail})
     py = sys.version_info
-    add("python", "ok" if py >= (3, 9) else "fail", f"{py.major}.{py.minor}.{py.micro} (>= 3.9 required)")
+    add("python", "ok" if py >= (3, 10) else "fail", f"{py.major}.{py.minor}.{py.micro} (>= 3.10 required)")
     try:
         paths.ensure_dirs()
         add("config_dir", "ok", str(paths.config_dir()))

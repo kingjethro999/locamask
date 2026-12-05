@@ -17,7 +17,7 @@ make check           # tests + compileall + version check (needs `make`)
   tests before committing; docs with user-visible changes.
 
 ## CI/CD
-- `CI` workflow: matrix (Linux/Windows/macOS × Python 3.9/3.13), unit tests,
+- `CI` workflow: matrix (Linux/Windows/macOS × Python 3.10/3.13), unit tests,
   compile check, `node --check` on every extension script. A final `CI` job
   gates branch protection on `main`.
 - `CodeQL` workflow analyses Python + JavaScript; Dependabot watches pip

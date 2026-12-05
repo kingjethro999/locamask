@@ -42,7 +42,7 @@ Local apps ──HTTP 127.0.0.1──▶ locamask serve ──reads same state f
 ## Design choices (and why)
 
 - **Python stdlib only:** zero install friction on a school PC, no supply-
-  chain risk, runs anywhere Python 3.9+ runs. Trade-off: no async framework.
+  chain risk, runs anywhere Python 3.10+ runs. Trade-off: no async framework.
 - **Extension injection, not a proxy:** a localhost MITM proxy would be
   fragile with HTTPS pinning/certs; extension override is transparent,
   reversible, and honest about scope (JS-reported location).

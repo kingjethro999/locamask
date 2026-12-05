@@ -22,7 +22,7 @@ pip install -e .               # optional: provides the `locamask` command
 python3 -m locamask --help
 ```
 
-Requires Python 3.9+. Standard library only — nothing to download.
+Requires Python 3.10+. Standard library only — nothing to download.
 
 ## Quickstart
 

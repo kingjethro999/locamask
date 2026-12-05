@@ -82,3 +82,10 @@ class TestCliMisc(CliCase):
         self.assertEqual(self.run_cli("browser", "--browser", "netscape")[0], 2)
     def test_serve_bad_host_rejected(self):
         self.assertEqual(self.run_cli("serve", "--host", "0.0.0.0")[0], 2)
+
+class TestCliJsonStatus(CliCase):
+    def test_status_json(self):
+        import json as _json
+        self.run_cli("preset", "use", "school-gate")
+        code, out, _ = self.run_cli("status", "--json"); self.assertEqual(code, 0)
+        data = _json.loads(out); self.assertTrue(data["enabled"]); self.assertEqual(data["latitude"], 8.84979)

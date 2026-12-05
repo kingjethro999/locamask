@@ -89,3 +89,9 @@ class TestCliJsonStatus(CliCase):
         self.run_cli("preset", "use", "school-gate")
         code, out, _ = self.run_cli("status", "--json"); self.assertEqual(code, 0)
         data = _json.loads(out); self.assertTrue(data["enabled"]); self.assertEqual(data["latitude"], 8.84979)
+
+class TestCliJsonDoctor(CliCase):
+    def test_doctor_json(self):
+        import json as _json
+        code, out, _ = self.run_cli("doctor", "--json"); self.assertEqual(code, 0)
+        names = {c["name"] for c in _json.loads(out)["checks"]}; self.assertIn("python", names)

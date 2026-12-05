@@ -55,6 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("import", help="import JSON from `locamask export` (file or - for stdin)"); p.add_argument("file"); p.set_defaults(func=cmd_import)
     p = sub.add_parser("init", help="create config/state directories"); p.set_defaults(func=cmd_init)
     p = sub.add_parser("reset", help="clear mask state and history"); p.set_defaults(func=cmd_reset)
+    p = sub.add_parser("doctor", help="diagnose environment (python, config, extension, browser)"); p.set_defaults(func=cmd_doctor)
     return parser
 
 def main(argv=None) -> int:
@@ -207,6 +208,13 @@ def cmd_init(args) -> int:
 
 def cmd_reset(args) -> int:
     _store().reset(); print("LocaMask state and history cleared."); return 0
+
+
+def cmd_doctor(args) -> int:
+    from .doctor import format_report, run_checks
+    checks = run_checks(_store())
+    print(format_report(checks))
+    return 1 if any(c["status"] == "fail" for c in checks) else 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

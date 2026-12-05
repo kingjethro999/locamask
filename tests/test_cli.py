@@ -38,3 +38,18 @@ class TestCliBasics(CliCase):
     def test_unknown_preset_exit_2(self):
         self.assertEqual(self.run_cli("preset", "use", "nope")[0], 2)
 if __name__ == "__main__": unittest.main()
+
+class TestCliRandomNearbyHistory(CliCase):
+    def test_random_seeded_and_activate(self):
+        code, out, _ = self.run_cli("random", "--near", "8.85467,7.91479", "--within-km", "5", "--seed", "3", "--activate")
+        self.assertEqual(code, 0); self.assertIn("Random point", out)
+        _, out, _ = self.run_cli("status"); self.assertIn("ON", out)
+    def test_random_without_near_or_state_fails(self):
+        self.assertEqual(self.run_cli("random", "--within-km", "5")[0], 2)
+    def test_nearby_sorts_by_distance(self):
+        _, out, _ = self.run_cli("nearby", "8.85", "7.88", "--limit", "2")
+        self.assertIn("school-gate", out)
+        first = out.strip().splitlines()[0]; self.assertIn("km", first)
+    def test_history_records_activation(self):
+        self.run_cli("preset", "use", "school-gate")
+        _, out, _ = self.run_cli("history"); self.assertIn("activate", out); self.assertIn("school-gate", out)

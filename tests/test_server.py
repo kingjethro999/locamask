@@ -1,0 +1,24 @@
+import json, tempfile, threading, unittest, urllib.request
+from pathlib import Path
+from locamask.models import Profile
+from locamask.server import make_server
+from locamask.state import StateStore
+class TestServer(unittest.TestCase):
+    def test_endpoints_and_localhost_guard(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d); store = StateStore(base/"s.json", base/"h.json")
+            store.activate(Profile("school-gate", 8.84979, 7.87825))
+            srv = make_server("127.0.0.1", 0, store)
+            port = srv.server_address[1]
+            t = threading.Thread(target=srv.serve_forever, daemon=True); t.start()
+            try:
+                loc = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/location", timeout=5))
+                self.assertTrue(loc["enabled"]); self.assertEqual(loc["latitude"], 8.84979)
+                health = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5))
+                self.assertEqual(health["status"], "ok")
+                with self.assertRaises(Exception):
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/nope", timeout=5)
+            finally:
+                srv.shutdown(); srv.server_close()
+            with self.assertRaises(Exception): make_server("0.0.0.0", 0, store)
+if __name__ == "__main__": unittest.main()

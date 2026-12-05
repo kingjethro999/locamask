@@ -120,3 +120,11 @@ class TestCliHistoryJson(CliCase):
         self.run_cli("preset", "use", "lagos")
         _, out, _ = self.run_cli("history", "--json")
         data = _json.loads(out); self.assertEqual(data["history"][0]["profile_name"], "lagos")
+
+class TestCliServeOpen(CliCase):
+    def test_serve_open_calls_webbrowser_and_localhost_guard(self):
+        with patch("locamask.server.serve") as mock_serve, patch("webbrowser.open") as mock_open:
+            code, _, _ = self.run_cli("serve", "--port", "8765", "--open")
+            self.assertEqual(code, 0)
+            mock_open.assert_called_once_with("http://127.0.0.1:8765/demo")
+            self.assertTrue(mock_serve.called)

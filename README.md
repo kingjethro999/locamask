@@ -117,3 +117,20 @@ distance from the school-gate preset:
 3. Toggle the extension off + reload: back to the real fix.
 
 `locamask serve` also prints current CLI state at `http://127.0.0.1:8765/`.
+
+## FAQ
+
+**Will this hide my location from a website that checks my IP?**
+No — only reported (GPS/browser) location. IP geolocation needs a VPN/proxy
+(see the limitation box at the top and `docs/limitations-and-ethics.md`).
+
+**Do I need to install anything?**
+Python 3.10+ only. `pip install -e .`, `python3 -m locamask …`, or
+`./locamask.sh …` from a checkout all work.
+
+**Where is my data?**
+Your user config/state dirs (`LOCAMASK_HOME` overrides), files `0600`.
+Nothing is uploaded; uninstalling is deleting those folders + the extension.
+
+**Firefox?** Load temporary add-on from `extension/manifest.json`
+(README → Browser extension). Chrome-family can use `locamask browser`.

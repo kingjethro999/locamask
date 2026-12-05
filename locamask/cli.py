@@ -60,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("import", help="import JSON from `locamask export` (file or - for stdin)"); p.add_argument("file"); p.set_defaults(func=cmd_import)
     p = sub.add_parser("init", help="create config/state directories"); p.set_defaults(func=cmd_init)
     p = sub.add_parser("reset", help="clear mask state and history"); p.set_defaults(func=cmd_reset)
-    p = sub.add_parser("doctor", help="diagnose environment (python, config, extension, browser)"); p.set_defaults(func=cmd_doctor)
+    p = sub.add_parser("doctor", help="diagnose environment (python, config, extension, browser)"); p.add_argument("--json", action="store_true", help="machine-readable JSON"); p.set_defaults(func=cmd_doctor)
     p = sub.add_parser("serve", help="serve current location as JSON on localhost"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8765); p.set_defaults(func=cmd_serve)
     p = sub.add_parser("browser", help="launch a browser with the extension loaded"); p.add_argument("--browser", default=None, help="google-chrome|chromium|microsoft-edge|brave|firefox"); p.add_argument("--url", default="https://maps.google.com"); p.set_defaults(func=cmd_browser)
     p = sub.add_parser("extension-path", help="print path to the browser extension folder"); p.set_defaults(func=cmd_extension_path)
@@ -222,7 +222,10 @@ def cmd_reset(args) -> int:
 def cmd_doctor(args) -> int:
     from .doctor import format_report, run_checks
     checks = run_checks(_store())
-    print(format_report(checks))
+    if getattr(args, "json", False):
+        print(json.dumps({"checks": checks}, indent=2))
+    else:
+        print(format_report(checks))
     return 1 if any(c["status"] == "fail" for c in checks) else 0
 
 

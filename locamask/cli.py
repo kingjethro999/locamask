@@ -108,7 +108,11 @@ def cmd_toggle(args) -> int:
 
 
 def cmd_preset_list(args) -> int:
+    if getattr(args, "json", False):
+        print(json.dumps({"presets": [p.to_dict() for p in profiles_mod.list_profiles()]}, indent=2))
+        return 0
     for prof in profiles_mod.list_profiles(): _print_profile(prof)
+    return 0
 
 def cmd_preset_show(args) -> int:
     _print_profile(profiles_mod.get_profile(args.name)); return 0

@@ -28,13 +28,18 @@ def _print_profile(p: Profile) -> None:
     print(f"{p.name:20s} {format_coordinates(p.latitude, p.longitude)}  ({kind}){note}")
 
 def cmd_status(args) -> int:
-    _print_state(_store().load()); return 0
+    state = _store().load()
+    if getattr(args, "json", False):
+        print(json.dumps(state.to_dict(), indent=2))
+    else:
+        _print_state(state)
+    return 0
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="locamask", description="Locally mask/toggle your location for maps, websites and local apps. Educational tool — masks reported location, not IP geolocation (use a VPN).")
     parser.add_argument("--version", action="version", version=f"locamask {__version__}")
     sub = parser.add_subparsers(dest="command")
-    p = sub.add_parser("status", help="show current masked location / on-off state"); p.set_defaults(func=cmd_status)
+    p = sub.add_parser("status", help="show current masked location / on-off state"); p.add_argument("--json", action="store_true", help="machine-readable JSON"); p.set_defaults(func=cmd_status)
     # PARSER-INSERT
     p = sub.add_parser("set", help="set masked coordinates and turn mask ON"); p.add_argument("coordinates", nargs="+", help="LAT LON or LAT,LON")
     p.add_argument("--label", default=None, help="profile label (default: custom)"); p.add_argument("--accuracy", type=float, default=25.0, help="accuracy in metres (default 25)")

@@ -1,0 +1,6 @@
+include LICENSE README.md VERSION CITATION.cff CLAUDE.md
+global-include *.md
+recursive-include extension *.js *.html *.css *.json *.png
+recursive-include demo *.js *.html *.css
+recursive-include docs *.md
+recursive-include examples *.json *.sh

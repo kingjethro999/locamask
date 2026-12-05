@@ -53,3 +53,20 @@ class TestCliRandomNearbyHistory(CliCase):
     def test_history_records_activation(self):
         self.run_cli("preset", "use", "school-gate")
         _, out, _ = self.run_cli("history"); self.assertIn("activate", out); self.assertIn("school-gate", out)
+
+class TestCliExportImportInit(CliCase):
+    def test_export_import_round_trip(self):
+        import json as _json, tempfile as _tf
+        self.run_cli("preset", "add", "mine", "8.85", "7.91")
+        with _tf.TemporaryDirectory() as d:
+            f = os.path.join(d, "exp.json")
+            self.assertEqual(self.run_cli("export", "--output", f)[0], 0)
+            payload = _json.load(open(f)); self.assertEqual(payload["format"], "locamask-export")
+            self.run_cli("reset"); self.run_cli("preset", "remove", "mine")
+            self.assertEqual(self.run_cli("import", f)[0], 0)
+            _, out, _ = self.run_cli("preset", "list"); self.assertIn("mine", out)
+    def test_init_and_reset(self):
+        self.assertEqual(self.run_cli("init")[0], 0)
+        self.run_cli("preset", "use", "abuja")
+        self.assertEqual(self.run_cli("reset")[0], 0)
+        _, out, _ = self.run_cli("status"); self.assertIn("OFF", out)

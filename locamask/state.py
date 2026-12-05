@@ -63,6 +63,11 @@ class StateStore:
             return self.activate(Profile(current.profile_name, current.latitude, current.longitude))
         raise ValidationError("nothing to toggle on: set a location or preset first (e.g. `locamask preset use school-gate`)")
 
+    def clear_history(self) -> None:
+        try: Path(self.history_file).unlink()
+        except FileNotFoundError: pass
+        self.record("clear-history", message="history cleared")
+
     def reset(self) -> None:
         for f in (self.state_file, self.history_file):
             try: Path(f).unlink()

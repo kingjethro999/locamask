@@ -1,0 +1,37 @@
+# Development & releasing
+
+## Setup
+```sh
+./scripts/setup.sh   # hooks + editable install
+python3 -m unittest discover -s tests -v
+make check           # tests + compileall + version check (needs `make`)
+```
+
+## Versioning & commits (the short version — `CLAUDE.md` is normative)
+- Every commit auto-bumps `VERSION` by `0.0.1` via `.githooks/pre-commit`
+  (`scripts/install-hooks.sh` to enable; `--no-verify` is forbidden).
+- Rollovers: `0.0.9 -> 0.1.0`, `x.9.9 -> x.10.0`, `0.99.9 -> 1.0.0`.
+- Hook syncs `locamask/__init__.py`, `pyproject.toml`,
+  `extension/manifest.json` to match `VERSION` — never hand-edit versions.
+- One logical change per commit (`feat:`/`fix:`/`test:`/`docs:`/`ci:`…);
+  tests before committing; docs with user-visible changes.
+
+## CI/CD
+- `CI` workflow: matrix (Linux/Windows/macOS × Python 3.9/3.13), unit tests,
+  compile check, `node --check` on every extension script. A final `CI` job
+  gates branch protection on `main`.
+- `CodeQL` workflow analyses Python + JavaScript; Dependabot watches pip
+  and GitHub Actions weekly.
+- **Release:** after pushing, tag the current version and push the tag:
+  ```sh
+  git tag -a "v$(cat VERSION)" -m "v$(cat VERSION)"
+  git push origin "v$(cat VERSION)"
+  ```
+  The Release workflow verifies tag == `VERSION`, builds sdist+wheel with
+  `python -m build`, and publishes a GitHub release with generated notes.
+
+## Adding a command (pattern)
+1. Handler `cmd_*` in `locamask/cli.py` + registration before PARSER…,
+   keeping the `__main__` guard last.
+2. Smoke-test it with a temp `LOCAMASK_HOME`.
+3. Tests in `tests/test_cli.py`, then commit handler and tests separately.

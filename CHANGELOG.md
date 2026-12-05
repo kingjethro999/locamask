@@ -9,3 +9,5 @@ every commit (see `CLAUDE.md`): `0.0.9 -> 0.1.0`, `0.99.9 -> 1.0.0`.
 ### Added
 - Every-commit versioning hook (`scripts/bump_version.py`, `.githooks/pre-commit`), starting at v0.0.1.
 - Project scaffolding: MIT licence, README, contributing/security docs, agent instructions.
+- CLI: `set/status/on/off/toggle`, presets (built-in school-gate/brothers-school + user), random-in-radius, nearby, history, export/import, init/reset, doctor, localhost `serve`, browser launch, completions.
+- Core: coordinate validation, haversine/bearing/destination math, atomic 0600 JSON storage, XDG/`LOCAMASK_HOME` paths.

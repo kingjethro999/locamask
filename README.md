@@ -104,3 +104,16 @@ Versioning & commit policy (one logical change per commit, hook bumps
 See `docs/` for architecture, usage, and limitations. MIT licensed — see
 `LICENSE`. Security reports: `SECURITY.md`. Made for learning: use it
 responsibly and only where masking your own reported location is lawful.
+
+## Demo page (great for a viva / presentation)
+
+Open `demo/index.html` in your browser (or serve the repo with any static
+server). It prints exactly what `navigator.geolocation` returns and the
+distance from the school-gate preset:
+
+1. Without the extension: your real reported position.
+2. Load the extension, enable the mask at e.g. `brothers-school`, reload:
+   the demo now shows 8.95533°, 7.70401° at ±accuracy — proof the mask works.
+3. Toggle the extension off + reload: back to the real fix.
+
+`locamask serve` also prints current CLI state at `http://127.0.0.1:8765/`.

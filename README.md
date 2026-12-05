@@ -40,3 +40,32 @@ Built-in presets: `school-gate` (8.84979°, 7.87825°), `brothers-school`
 (8.95533°, 7.70401°) — the example coordinates from the project brief — plus
 generic `abuja` and `lagos` demos. Add your own with
 `locamask preset add NAME LAT LON`.
+
+## Browser extension (maps & websites)
+
+```sh
+locamask extension-path        # prints the extension/ folder
+locamask browser               # or launch Chrome/Chromium yourself (below)
+```
+
+Manual install (Chrome/Chromium/Edge/Brave): open `chrome://extensions`,
+enable **Developer mode**, **Load unpacked**, select the folder printed by
+`locamask extension-path`. Firefox: `about:debugging` → **This Firefox** →
+**Load Temporary Add-on** → choose `extension/manifest.json`.
+
+In the extension popup you can toggle the mask, type coordinates, or pick a
+preset; the page-world override then makes `navigator.geolocation` return
+your masked position (with a small random accuracy jitter). Reload the tab
+after changing settings. To verify: open a maps site or
+`https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API` demo page,
+or DevTools console: `navigator.geolocation.getCurrentPosition(console.log)`.
+
+## Local apps: JSON server
+
+```sh
+locamask serve --port 8765     # http://127.0.0.1:8765/location
+curl http://127.0.0.1:8765/health
+curl http://127.0.0.1:8765/presets
+```
+
+Binds to `127.0.0.1` only — LocaMask refuses `--host 0.0.0.0`.

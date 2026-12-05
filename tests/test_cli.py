@@ -128,3 +128,10 @@ class TestCliServeOpen(CliCase):
             self.assertEqual(code, 0)
             mock_open.assert_called_once_with("http://127.0.0.1:8765/demo")
             self.assertTrue(mock_serve.called)
+
+class TestCliPresetSearchJson(CliCase):
+    def test_search_json(self):
+        import json as _json
+        _, out, _ = self.run_cli("preset", "search", "school", "--json")
+        names = [p["name"] for p in _json.loads(out)["presets"]]
+        self.assertIn("school-gate", names); self.assertNotIn("lagos", names)

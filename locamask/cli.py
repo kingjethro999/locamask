@@ -46,6 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = pp.add_parser("list", help="list built-in and user presets"); sp.set_defaults(func=cmd_preset_list)
     sp = pp.add_parser("show", help="show one preset"); sp.add_argument("name"); sp.set_defaults(func=cmd_preset_show)
     sp = pp.add_parser("use", help="turn mask ON at a preset"); sp.add_argument("name"); sp.add_argument("--accuracy", type=float, default=25.0); sp.set_defaults(func=cmd_preset_use)
+    sp = pp.add_parser("add", help="save your own preset"); sp.add_argument("name"); sp.add_argument("coordinates", nargs="+", help="LAT LON or LAT,LON"); sp.add_argument("--note", default=""); sp.set_defaults(func=cmd_preset_add)
     return parser
 
 def main(argv=None) -> int:
@@ -101,6 +102,13 @@ def cmd_preset_use(args) -> int:
     print(f"Mask ON at preset {prof.name}: {format_coordinates(prof.latitude, prof.longitude)}")
 
 
+
+
+def cmd_preset_add(args) -> int:
+    if len(args.coordinates) == 1: lat, lon = parse_pair(args.coordinates[0])
+    else: lat, lon = validate_pair(args.coordinates[0], args.coordinates[1])
+    prof = profiles_mod.save_user_profile(Profile(args.name, lat, lon, note=args.note or ""))
+    print(f"Saved preset {prof.name}: {format_coordinates(lat, lon)}"); return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

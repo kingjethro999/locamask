@@ -52,6 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("nearby", help="list presets nearest to LAT,LON by distance"); p.add_argument("coordinates", nargs="+"); p.add_argument("--limit", type=int, default=5); p.set_defaults(func=cmd_nearby)
     p = sub.add_parser("history", help="show recent mask changes"); p.add_argument("--limit", type=int, default=20); p.set_defaults(func=cmd_history)
     p = sub.add_parser("export", help="export user presets + state as JSON (stdout or --output)"); p.add_argument("--output", "-o", default=None); p.set_defaults(func=cmd_export)
+    p = sub.add_parser("import", help="import JSON from `locamask export` (file or - for stdin)"); p.add_argument("file"); p.set_defaults(func=cmd_import)
     return parser
 
 def main(argv=None) -> int:
@@ -173,6 +174,22 @@ def cmd_export(args) -> int:
     else:
         print(json.dumps(payload, indent=2))
     return 0
+
+
+def cmd_import(args) -> int:
+    from .models import LocationState
+    raw_text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8")
+    try: payload = json.loads(raw_text)
+    except json.JSONDecodeError as exc: raise LocaMaskError(f"import file is not valid JSON: {exc}") from exc
+    if not isinstance(payload, dict): raise LocaMaskError("import file must be a JSON object from `locamask export`")
+    store = _store(); saved = 0
+    for item in payload.get("profiles", []):
+        prof = Profile.from_dict(item)
+        if prof.builtin: continue  # built-ins are not user data
+        profiles_mod.save_user_profile(prof); saved += 1
+    if isinstance(payload.get("state"), dict):
+        store.save(LocationState.from_dict(payload["state"])); store.record("import", message=f"{saved} profile(s) imported")
+    print(f"Imported {saved} user profile(s)."); return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

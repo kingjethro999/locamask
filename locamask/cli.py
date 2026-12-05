@@ -57,6 +57,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("reset", help="clear mask state and history"); p.set_defaults(func=cmd_reset)
     p = sub.add_parser("doctor", help="diagnose environment (python, config, extension, browser)"); p.set_defaults(func=cmd_doctor)
     p = sub.add_parser("serve", help="serve current location as JSON on localhost"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8765); p.set_defaults(func=cmd_serve)
+    p = sub.add_parser("browser", help="launch a browser with the extension loaded"); p.add_argument("--browser", default=None, help="google-chrome|chromium|microsoft-edge|brave|firefox"); p.add_argument("--url", default="https://maps.google.com"); p.set_defaults(func=cmd_browser)
+    p = sub.add_parser("extension-path", help="print path to the browser extension folder"); p.set_defaults(func=cmd_extension_path)
     return parser
 
 def main(argv=None) -> int:
@@ -221,6 +223,18 @@ def cmd_doctor(args) -> int:
 def cmd_serve(args) -> int:
     from .server import serve
     serve(host=args.host, port=args.port, store=_store()); return 0
+
+
+def cmd_browser(args) -> int:
+    from .browser import launch
+    name, cmd = launch(url=args.url, browser_name=args.browser)
+    print(f"Launched {name} with LocaMask extension: {' '.join(cmd)}")
+    print("If the extension did not load, install it manually (README: Browser extension).")
+    return 0
+
+def cmd_extension_path(args) -> int:
+    from .browser import extension_dir
+    print(extension_dir()); return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

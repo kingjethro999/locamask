@@ -48,7 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("off", help="turn mask OFF (keeps last coordinates, inert)"); p.set_defaults(func=cmd_off)
     p = sub.add_parser("toggle", help="toggle mask ON/OFF"); p.set_defaults(func=cmd_toggle)
     p = sub.add_parser("preset", help="manage location presets"); pp = p.add_subparsers(dest="preset_command")
-    sp = pp.add_parser("list", help="list built-in and user presets"); sp.set_defaults(func=cmd_preset_list)
+    sp = pp.add_parser("list", help="list built-in and user presets"); sp.add_argument("--json", action="store_true", help="machine-readable JSON"); sp.set_defaults(func=cmd_preset_list)
     sp = pp.add_parser("show", help="show one preset"); sp.add_argument("name"); sp.set_defaults(func=cmd_preset_show)
     sp = pp.add_parser("use", help="turn mask ON at a preset"); sp.add_argument("name"); sp.add_argument("--accuracy", type=float, default=25.0); sp.set_defaults(func=cmd_preset_use)
     sp = pp.add_parser("add", help="save your own preset"); sp.add_argument("name"); sp.add_argument("coordinates", nargs="+", help="LAT LON or LAT,LON"); sp.add_argument("--note", default=""); sp.set_defaults(func=cmd_preset_add)

@@ -49,3 +49,22 @@ locally and transparently, and refuses to pretend to solve the rest.
   `0600` permissions in the user's own config dirs; history capped at 500.
 - **Presets + "near horizons":** named places (built-ins from the brief)
   plus uniform random points within N km (seedable for reproducible demos).
+
+## 4. Implementation walkthrough (main flows)
+
+**Mask ON at a preset:** `locamask preset use school-gate` validates the
+coordinates, writes `state.json` (enabled, coords, accuracy, timestamp),
+appends a history entry, and prints confirmation. The extension popup holds
+the same preset/coordinate settings in `chrome.storage.local`;
+`content.js` reads them at `document_start`, injects
+`window.__LOCAMASK__` + `page.js`, and sites receive the masked fix
+(with ±10% accuracy jitter, like real GPS noise). **Mask OFF:** CLI
+`off`/popup toggle → page.js is a pass-through to the real geolocation;
+stored coordinates become inert.
+
+**Local apps:** `locamask serve` → `GET /location` returns the state JSON;
+`/health`, `/presets`, `/history`, and a `/demo` page are also served.
+Non-localhost binds are rejected in `server.make_server`.
+
+**Random nearby point:** bearing ~ U(0°,360°), distance = radius×√U
+(uniform over the disc), destination computed on a sphere (R = 6371.0088 km).

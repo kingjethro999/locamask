@@ -48,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = pp.add_parser("use", help="turn mask ON at a preset"); sp.add_argument("name"); sp.add_argument("--accuracy", type=float, default=25.0); sp.set_defaults(func=cmd_preset_use)
     sp = pp.add_parser("add", help="save your own preset"); sp.add_argument("name"); sp.add_argument("coordinates", nargs="+", help="LAT LON or LAT,LON"); sp.add_argument("--note", default=""); sp.set_defaults(func=cmd_preset_add)
     sp = pp.add_parser("remove", help="remove a user preset (not built-ins)"); sp.add_argument("name"); sp.set_defaults(func=cmd_preset_remove)
+    p = sub.add_parser("random", help="pick a random point within N km ('near horizons')"); p.add_argument("--near", help="LAT,LON centre (default: current location)"); p.add_argument("--within-km", type=float, default=5.0); p.add_argument("--seed", type=int, default=None); p.add_argument("--activate", action="store_true", help="also turn mask ON there"); p.set_defaults(func=cmd_random)
     return parser
 
 def main(argv=None) -> int:
@@ -115,6 +116,29 @@ def cmd_preset_add(args) -> int:
 def cmd_preset_remove(args) -> int:
     removed = profiles_mod.remove_user_profile(args.name)
     print(f"Removed preset {removed.name}"); return 0
+
+
+def _coords_from_args(args) -> tuple[float, float]:
+    coords = list(args.coordinates)
+    if len(coords) == 1: return parse_pair(coords[0])
+    if len(coords) == 2: return validate_pair(coords[0], coords[1])
+    raise LocaMaskError("usage: expected LAT LON or LAT,LON")
+
+def cmd_random(args) -> int:
+    store = _store()
+    if args.near:
+        lat0, lon0 = parse_pair(args.near)
+    else:
+        st = store.load()
+        if st.latitude is None: raise LocaMaskError("no current location: pass --near LAT,LON or run `locamask set ...` first")
+        lat0, lon0 = st.latitude, st.longitude
+    lat, lon = random_within_radius(lat0, lon0, args.within_km, seed=args.seed)
+    dist = haversine_km(lat0, lon0, lat, lon)
+    print(f"Random point {dist:.2f} km from {format_coordinates(lat0, lon0)}: {format_coordinates(lat, lon)}")
+    if args.activate:
+        store.activate_coordinates(lat, lon, label=f"random-{args.within_km:g}km")
+        print("Mask ON at that point. Run `locamask status` to confirm.")
+    return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

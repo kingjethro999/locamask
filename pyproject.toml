@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "locamask"
-version = "0.11.7"
+version = "0.11.8"
 description = "Locally mask/toggle your reported location (CLI + browser extension). Educational cyber-security project."
 readme = "README.md"
 requires-python = ">=3.10"

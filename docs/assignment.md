@@ -68,3 +68,36 @@ Non-localhost binds are rejected in `server.make_server`.
 
 **Random nearby point:** bearing ~ U(0°,360°), distance = radius×√U
 (uniform over the disc), destination computed on a sphere (R = 6371.0088 km).
+
+## 5. Testing & results
+
+- **Python unit tests** (`python3 -m unittest discover -s tests`): coordinate
+  validation bounds (incl. NaN/∞), haversine/bearing/destination round-trips,
+  version rollover (`0.0.9→0.1.0`, `0.99.9→1.0.0`), storage permissions,
+  profiles/state/history, every CLI command, server routes + localhost guard,
+  packaging/extension-manifest consistency. All passing.
+- **Browser-side tests:** a Node `vm` harness (`tests/js/page_override.test.js`)
+  loads the real `extension/page.js` against a stub `navigator` and proves:
+  masked get/watch when enabled, untouched pass-through when disabled,
+  permission-query behaviour, and no-op without injected config.
+- **CI** runs the suite on Linux/Windows/macOS × Python 3.10/3.13 (it caught
+  real Windows UTF-8/path bugs during development). CodeQL analyses Python
+  and JavaScript.
+- **Live check:** the `demo/` page prints `navigator.geolocation` directly —
+  real fix with the mask off; the preset fix (e.g. 8.84979°, 7.87825°) with
+  it on. Example CLI session in the README/`examples/demo.sh`.
+
+## 6. Limitations, ethics & conclusion
+
+LocaMask masks *reported* location only. IP-based geolocation, timezone,
+and site-side cross-checks can still reveal the real area — using it to
+deceive others, evade lawful obligations, or fake presence would be misuse.
+Used as intended — testing geo features, classroom demonstration, and
+choosing what coarse area a site may know — it is a legitimate privacy and
+development tool: local-first, no telemetry, no server, fully reversible.
+
+**Future work:** coherence presets (timezone/locale derived from masked
+coords), an optional local proxy, Android mock-location support, and a
+VPN exit-node deployment to also address IP geolocation (with its cost and
+legal/terms considerations). The codebase is structured — CLI, core, server,
+extension — so each is an independent extension point.

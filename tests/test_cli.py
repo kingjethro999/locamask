@@ -107,3 +107,9 @@ class TestCliHistoryClear(CliCase):
         self.run_cli("preset", "use", "abuja")
         code, out, _ = self.run_cli("history", "--clear"); self.assertEqual(code, 0)
         _, out, _ = self.run_cli("history"); self.assertIn("clear-history", out); self.assertNotIn("abuja", out)
+
+class TestCliPresetSearch(CliCase):
+    def test_preset_search(self):
+        _, out, _ = self.run_cli("preset", "search", "school"); self.assertIn("school-gate", self.run_cli("preset","search","school")[1])
+        _, out, _ = self.run_cli("preset", "search", "brother"); self.assertIn("brothers-school", out)
+        _, out, _ = self.run_cli("preset", "search", "zzzz"); self.assertIn("No presets matching", out)

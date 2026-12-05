@@ -36,6 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command")
     p = sub.add_parser("status", help="show current masked location / on-off state"); p.set_defaults(func=cmd_status)
     # PARSER-INSERT
+    p = sub.add_parser("preset", help="manage location presets"); pp = p.add_subparsers(dest="preset_command")
+    sp = pp.add_parser("list", help="list built-in and user presets"); sp.set_defaults(func=cmd_preset_list)
+    sp = pp.add_parser("show", help="show one preset"); sp.add_argument("name"); sp.set_defaults(func=cmd_preset_show)
     p = sub.add_parser("on", help="turn mask ON (optionally at a preset)"); p.add_argument("profile", nargs="?", help="preset name, e.g. school-gate"); p.add_argument("--accuracy", type=float, default=25.0); p.set_defaults(func=cmd_on)
     p = sub.add_parser("off", help="turn mask OFF (keeps last coordinates, inert)"); p.set_defaults(func=cmd_off)
     p = sub.add_parser("toggle", help="toggle mask ON/OFF"); p.set_defaults(func=cmd_toggle)
@@ -83,6 +86,14 @@ def cmd_off(args) -> int:
 
 def cmd_toggle(args) -> int:
     _print_state(_store().toggle()); return 0
+
+
+def cmd_preset_list(args) -> int:
+    for prof in profiles_mod.list_profiles(): _print_profile(prof)
+    return 0
+
+def cmd_preset_show(args) -> int:
+    _print_profile(profiles_mod.get_profile(args.name)); return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -63,3 +63,13 @@ locamask import backup.json
 - **Extension won't load in Chrome:** use Load unpacked on the folder from
   `locamask extension-path`; fixed-size popup errors show invalid ranges.
 - **State looks stale:** `locamask status`, `locamask history --limit 5`.
+
+## Scripting & demos
+
+Machine-readable output is available where scripts need it:
+`locamask status --json`, `locamask doctor --json`,
+`locamask preset list --json`. Exit code `2` means a handled input error
+(bad coordinates, unknown preset, non-localhost bind) with the reason on
+stderr. `sh examples/demo.sh` runs the whole flow in a temp home — ideal
+for a presentation. Import the example presets with
+`locamask import examples/profiles.json`.

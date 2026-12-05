@@ -53,6 +53,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("history", help="show recent mask changes"); p.add_argument("--limit", type=int, default=20); p.set_defaults(func=cmd_history)
     p = sub.add_parser("export", help="export user presets + state as JSON (stdout or --output)"); p.add_argument("--output", "-o", default=None); p.set_defaults(func=cmd_export)
     p = sub.add_parser("import", help="import JSON from `locamask export` (file or - for stdin)"); p.add_argument("file"); p.set_defaults(func=cmd_import)
+    p = sub.add_parser("init", help="create config/state directories"); p.set_defaults(func=cmd_init)
+    p = sub.add_parser("reset", help="clear mask state and history"); p.set_defaults(func=cmd_reset)
     return parser
 
 def main(argv=None) -> int:
@@ -190,6 +192,21 @@ def cmd_import(args) -> int:
     if isinstance(payload.get("state"), dict):
         store.save(LocationState.from_dict(payload["state"])); store.record("import", message=f"{saved} profile(s) imported")
     print(f"Imported {saved} user profile(s)."); return 0
+
+
+def cmd_init(args) -> int:
+    from . import paths
+    from .storage import write_json as _write_json
+    paths.ensure_dirs()
+    if not paths.profiles_path().is_file():
+        _write_json(paths.profiles_path(), {})
+    print(f"config:  {paths.config_dir()}")
+    print(f"state:   {paths.state_dir()}")
+    print("Next: `locamask preset use school-gate` or `locamask set LAT LON`, then load the extension (see README).")
+    return 0
+
+def cmd_reset(args) -> int:
+    _store().reset(); print("LocaMask state and history cleared."); return 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

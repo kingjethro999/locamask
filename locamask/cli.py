@@ -65,6 +65,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("browser", help="launch a browser with the extension loaded"); p.add_argument("--browser", default=None, help="google-chrome|chromium|microsoft-edge|brave|firefox"); p.add_argument("--url", default="https://maps.google.com"); p.set_defaults(func=cmd_browser)
     p = sub.add_parser("extension-path", help="print path to the browser extension folder"); p.set_defaults(func=cmd_extension_path)
     p = sub.add_parser("completion", help="print shell completion script"); p.add_argument("shell", choices=["bash", "zsh", "powershell"]); p.set_defaults(func=cmd_completion)
+    sp = pp.add_parser("search", help="search presets by name or note"); sp.add_argument("query"); sp.set_defaults(func=cmd_preset_search)
     return parser
 
 def main(argv=None) -> int:
@@ -256,6 +257,14 @@ def cmd_completion(args) -> int:
     from .completion import BASH_COMPLETION, POWERSHELL_COMPLETION, ZSH_COMPLETION
     scripts = {"bash": BASH_COMPLETION, "zsh": ZSH_COMPLETION, "powershell": POWERSHELL_COMPLETION}
     print(scripts[args.shell], end="")
+    return 0
+
+
+def cmd_preset_search(args) -> int:
+    q = args.query.lower()
+    hits = [p for p in profiles_mod.list_profiles() if q in p.name or q in p.note.lower()]
+    if not hits: print(f"No presets matching {args.query!r}.")
+    for prof in hits: _print_profile(prof)
     return 0
 
 if __name__ == "__main__":

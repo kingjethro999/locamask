@@ -49,6 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp = pp.add_parser("add", help="save your own preset"); sp.add_argument("name"); sp.add_argument("coordinates", nargs="+", help="LAT LON or LAT,LON"); sp.add_argument("--note", default=""); sp.set_defaults(func=cmd_preset_add)
     sp = pp.add_parser("remove", help="remove a user preset (not built-ins)"); sp.add_argument("name"); sp.set_defaults(func=cmd_preset_remove)
     p = sub.add_parser("random", help="pick a random point within N km ('near horizons')"); p.add_argument("--near", help="LAT,LON centre (default: current location)"); p.add_argument("--within-km", type=float, default=5.0); p.add_argument("--seed", type=int, default=None); p.add_argument("--activate", action="store_true", help="also turn mask ON there"); p.set_defaults(func=cmd_random)
+    p = sub.add_parser("nearby", help="list presets nearest to LAT,LON by distance"); p.add_argument("coordinates", nargs="+"); p.add_argument("--limit", type=int, default=5); p.set_defaults(func=cmd_nearby)
     return parser
 
 def main(argv=None) -> int:
@@ -138,6 +139,15 @@ def cmd_random(args) -> int:
     if args.activate:
         store.activate_coordinates(lat, lon, label=f"random-{args.within_km:g}km")
         print("Mask ON at that point. Run `locamask status` to confirm.")
+    return 0
+
+
+def cmd_nearby(args) -> int:
+    lat, lon = _coords_from_args(args)
+    ranked = sorted(profiles_mod.list_profiles(), key=lambda p: haversine_km(lat, lon, p.latitude, p.longitude))
+    for prof in ranked[: args.limit]:
+        d = haversine_km(lat, lon, prof.latitude, prof.longitude)
+        print(f"{d:9.2f} km  {prof.name:20s} {format_coordinates(prof.latitude, prof.longitude)}")
     return 0
 
 if __name__ == "__main__":

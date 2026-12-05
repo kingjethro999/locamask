@@ -1,0 +1,40 @@
+import io, os, tempfile, unittest
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
+from locamask import cli
+
+class CliCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = patch.dict(os.environ, {"LOCAMASK_HOME": self.tmp.name}); self.env.start()
+    def tearDown(self): self.env.stop(); self.tmp.cleanup()
+    def run_cli(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = cli.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+class TestCliBasics(CliCase):
+    def test_set_then_status(self):
+        code, out, _ = self.run_cli("set", "8.84979", "7.87825", "--label", "school-gate")
+        self.assertEqual(code, 0); self.assertIn("Mask ON", out)
+        code, out, _ = self.run_cli("status"); self.assertIn("8.84979°", out); self.assertIn("ON", out)
+    def test_set_pair_form(self):
+        code, _, _ = self.run_cli("set", "8.95533,7.70401"); self.assertEqual(code, 0)
+    def test_invalid_coordinates_exit_2(self):
+        code, _, err = self.run_cli("set", "999", "0"); self.assertEqual(code, 2); self.assertIn("Error", err)
+    def test_off_toggle_on(self):
+        self.run_cli("preset", "use", "school-gate")
+        self.run_cli("off"); _, out, _ = self.run_cli("status"); self.assertIn("OFF", out)
+        self.run_cli("toggle"); _, out, _ = self.run_cli("status"); self.assertIn("ON", out)
+    def test_preset_list_show_use(self):
+        _, out, _ = self.run_cli("preset", "list"); self.assertIn("school-gate", out); self.assertIn("brothers-school", out)
+        _, out, _ = self.run_cli("preset", "show", "abuja"); self.assertIn("9.07648°", out)
+        code, _, _ = self.run_cli("preset", "use", "lagos"); self.assertEqual(code, 0)
+    def test_preset_add_remove_and_builtin_guard(self):
+        self.assertEqual(self.run_cli("preset", "add", "mine", "8.85", "7.91")[0], 0)
+        self.assertEqual(self.run_cli("preset", "remove", "mine")[0], 0)
+        self.assertEqual(self.run_cli("preset", "remove", "school-gate")[0], 2)
+    def test_unknown_preset_exit_2(self):
+        self.assertEqual(self.run_cli("preset", "use", "nope")[0], 2)
+if __name__ == "__main__": unittest.main()

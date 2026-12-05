@@ -1,0 +1,11 @@
+#!/bin/sh
+# LocaMask: auto-bump version by 0.0.1 on EVERY commit (see CLAUDE.md).
+# 0.0.9 -> 0.1.0 and 0.99.9 -> 1.0.0 (see scripts/bump_version.py).
+set -e
+if [ -f scripts/bump_version.py ]; then
+  python3 scripts/bump_version.py >/dev/null
+fi
+for f in VERSION locamask/__init__.py pyproject.toml extension/manifest.json; do
+  if [ -f "$f" ]; then git add "$f" 2>/dev/null || true; fi
+done
+exit 0

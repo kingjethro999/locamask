@@ -18,3 +18,9 @@ class TestPackaging(unittest.TestCase):
             data = json.loads(m.read_text(encoding="utf-8"))
             self.assertEqual(data["version"], (ROOT/"VERSION").read_text(encoding="utf-8").strip())
 if __name__ == "__main__": unittest.main()
+
+class TestManifest(unittest.TestCase):
+    def test_manifest_includes_shipped_trees(self):
+        text = (ROOT/"MANIFEST.in").read_text(encoding="utf-8")
+        for needle in ("extension", "demo", "docs", "LICENSE"):
+            self.assertIn(needle, text)

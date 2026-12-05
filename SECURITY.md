@@ -16,5 +16,5 @@ We aim to acknowledge within 7 days.
 
 ## Supported versions
 
-Only the latest `main` is supported (educational project). Fixes land as
-normal commits on `main`.
+Only the latest `main` is supported (educational project), on Python
+>= 3.10. Fixes land as normal commits on `main`.

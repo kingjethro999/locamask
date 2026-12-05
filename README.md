@@ -69,3 +69,38 @@ curl http://127.0.0.1:8765/presets
 ```
 
 Binds to `127.0.0.1` only — LocaMask refuses `--host 0.0.0.0`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `locamask status` | Current mask on/off + coordinates |
+| `locamask set LAT LON [--label NAME]` | Mask ON at custom coordinates |
+| `locamask on [preset]` / `off` / `toggle` | Turn masking on/off |
+| `locamask preset list\|show\|use\|add\|remove` | Manage named locations |
+| `locamask random --near LAT,LON --within-km N [--seed S] [--activate]` | Random nearby point |
+| `locamask nearby LAT LON` | Presets sorted by distance from a point |
+| `locamask history [--limit N]` | Recent mask changes |
+| `locamask export [--output F]` / `import F` | Backup/restore profiles + state |
+| `locamask init` / `reset` | Create dirs / clear state |
+| `locamask doctor` | Diagnose python/config/extension/browser |
+| `locamask serve [--port 8765]` | Localhost JSON server (`/location` etc.) |
+| `locamask browser` | Launch browser with the extension loaded |
+| `locamask extension-path` | Path to load as unpacked extension |
+| `locamask completion bash\|zsh` | Shell completions |
+
+Data lives in your user config/state dirs (override with `LOCAMASK_HOME`);
+files are written `0600`. No telemetry, no network calls, no dependencies.
+
+## Development
+
+```sh
+python3 -m unittest discover -s tests -v
+./scripts/install-hooks.sh   # every commit auto-bumps VERSION by 0.0.1
+```
+
+Versioning & commit policy (one logical change per commit, hook bumps
+`0.0.9 -> 0.1.0`, `0.99.9 -> 1.0.0`) are documented in `CLAUDE.md`.
+See `docs/` for architecture, usage, and limitations. MIT licensed — see
+`LICENSE`. Security reports: `SECURITY.md`. Made for learning: use it
+responsibly and only where masking your own reported location is lawful.

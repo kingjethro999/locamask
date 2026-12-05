@@ -101,3 +101,9 @@ class TestCliJsonPresetList(CliCase):
         import json as _json
         code, out, _ = self.run_cli("preset", "list", "--json"); self.assertEqual(code, 0)
         names = {p["name"] for p in _json.loads(out)["presets"]}; self.assertIn("brothers-school", names)
+
+class TestCliHistoryClear(CliCase):
+    def test_history_clear(self):
+        self.run_cli("preset", "use", "abuja")
+        code, out, _ = self.run_cli("history", "--clear"); self.assertEqual(code, 0)
+        _, out, _ = self.run_cli("history"); self.assertIn("clear-history", out); self.assertNotIn("abuja", out)

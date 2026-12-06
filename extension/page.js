@@ -1,9 +1,16 @@
-// LocaMask page-world override. Injected by content.js AFTER it sets
-// window.__LOCAMASK__ = {enabled, latitude, longitude, accuracy_m}.
+// LocaMask page-world override. Config arrives via (in order):
+//   1. dataset.locamaskConfig on this <script> element (external load —
+//      the CSP-safe path: no inline script executes), or
+//   2. window.__LOCAMASK__ set by the privileged MAIN-world injector.
 // When disabled this file is a pass-through (real geolocation untouched).
 (function () {
   "use strict";
-  var cfg = window.__LOCAMASK__;
+  var cfg = null;
+  try {
+    var cs = document.currentScript;
+    if (cs && cs.dataset && cs.dataset.locamaskConfig) cfg = JSON.parse(cs.dataset.locamaskConfig);
+  } catch (e) { /* fall through to window.__LOCAMASK__ */ }
+  if (!cfg) cfg = window.__LOCAMASK__;
   if (!cfg || !window.navigator || !navigator.geolocation) return;
   if (window.__LOCAMASK_INSTALLED__) return;
   window.__LOCAMASK_INSTALLED__ = true;

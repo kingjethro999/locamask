@@ -11,7 +11,7 @@ popup (`popup.html`/`popup.js`, settings in `chrome.storage.local`).
   (or run `locamask extension-path` in the repo root; or `locamask browser`
   to launch a Chromium browser with it pre-loaded).
 - **Firefox:** `about:debugging#/runtime/this-firefox` → **Load Temporary
-  Add-on…** → select `extension/manifest.json` (temporary: reloads needed
+  Add-on…** → select `extension/manifest.firefox.json` with the picker on **All Files** (Firefox uses `background.scripts`; Chrome's `manifest.json` uses `service_worker` and will be rejected by Firefox) (temporary: reloads needed
   after browser restart; permanent install needs signing).
 
 ## Files

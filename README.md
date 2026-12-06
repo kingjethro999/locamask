@@ -49,12 +49,15 @@ generic `abuja` and `lagos` demos. Add your own with
 ```sh
 locamask extension-path        # prints the extension/ folder
 locamask browser               # or launch Chrome/Chromium yourself (below)
+locamask browser firefox serve # shorthand: Firefox + sync server in one command
 ```
 
 Manual install (Chrome/Chromium/Edge/Brave): open `chrome://extensions`,
 enable **Developer mode**, **Load unpacked**, select the folder printed by
 `locamask extension-path`. Firefox: `about:debugging` → **This Firefox** →
-**Load Temporary Add-on** → choose `extension/manifest.json`.
+**Load Temporary Add-on** → choose `extension/manifest.json` in the folder
+above, then **reload the map tab**. Temporary add-ons are removed when
+Firefox restarts — reload it each launch, then reload your tabs.
 
 In the extension popup you can toggle the mask, type coordinates, or pick a
 preset; the page-world override then makes `navigator.geolocation` return

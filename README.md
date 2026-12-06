@@ -63,6 +63,17 @@ after changing settings. To verify: open a maps site or
 `https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API` demo page,
 or DevTools console: `navigator.geolocation.getCurrentPosition(console.log)`.
 
+**Syncing CLI → extension (important):** the CLI state and the popup's stored
+settings are separate — `locamask set …` alone does not change the browser.
+Either set coordinates in the popup (and Save), **or** run the localhost
+server and let the extension sync from it automatically on each page load:
+`locamask serve` in one terminal (or the one-shot `locamask browser --serve`),
+then reload the tab. The popup's **Sync from CLI** button pulls + saves the
+CLI state on demand. Note: some map sites (e.g. OpenFreeMap demos) don't
+centre on `navigator.geolocation` at all — verify with the DevTools console
+snippet above: if it prints your set coordinates, the mask works even if the
+map itself doesn't move.
+
 ## Local apps: JSON server
 
 ```sh
@@ -88,7 +99,7 @@ Binds to `127.0.0.1` only — LocaMask refuses `--host 0.0.0.0`.
 | `locamask init` / `reset` | Create dirs / clear state |
 | `locamask doctor` | Diagnose python/config/extension/browser |
 | `locamask serve [--port 8765]` | Localhost JSON server (`/location` etc.) |
-| `locamask browser` | Launch browser with the extension loaded |
+| `locamask browser [--serve]` | Launch browser with extension; `--serve` also runs the sync server |
 | `locamask extension-path` | Path to load as unpacked extension |
 | `locamask completion bash\|zsh` | Shell completions |
 

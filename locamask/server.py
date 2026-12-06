@@ -50,17 +50,31 @@ def make_handler(store: StateStore):
     class Handler(BaseHTTPRequestHandler):
         server_version = "LocaMask/1"
         def log_message(self, fmt, *args): pass  # stay quiet; no telemetry
+        def _cors(self):
+            # Lets the browser extension (and local web apps) read CLI state.
+            # Read-only GET API on loopback; payload is the *masked* location.
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Vary", "Origin")
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self._cors()
+            self.send_header("Content-Length", "0")
+            self.end_headers()
         def _json(self, code, payload):
             body = json.dumps(payload).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self._cors()
             self.end_headers(); self.wfile.write(body)
         def _bytes(self, code, body, content_type):
             self.send_response(code)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
+            self._cors()
             self.end_headers(); self.wfile.write(body)
         def _html(self, code, text):
             self._bytes(code, text.encode(), "text/html; charset=utf-8")

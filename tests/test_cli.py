@@ -152,3 +152,20 @@ class TestBrowserServe(CliCase):
         with patch("locamask.browser.launch", return_value=("chromium", ["chromium"])), \
              patch("locamask.server.serve") as mock_serve:
             self.assertEqual(self.run_cli("browser")[0], 0); mock_serve.assert_not_called()
+
+class TestBrowserShorthand(CliCase):
+    def test_browser_firefox_shorthand(self):
+        with patch("locamask.browser.launch", return_value=("firefox", ["firefox"])) as mock_launch, \
+             patch("locamask.server.serve") as mock_serve:
+            self.assertEqual(self.run_cli("browser", "firefox")[0], 0)
+            self.assertEqual(mock_launch.call_args.kwargs.get("browser_name"), "firefox")
+            mock_serve.assert_not_called()
+    def test_browser_serve_shorthand_and_combined(self):
+        with patch("locamask.browser.launch", return_value=("firefox", ["firefox"])) as mock_launch, \
+             patch("locamask.server.serve") as mock_serve:
+            self.assertEqual(self.run_cli("browser", "firefox", "serve")[0], 0)
+            self.assertEqual(mock_launch.call_args.kwargs.get("browser_name"), "firefox")
+            mock_serve.assert_called_once()
+    def test_browser_unknown_token_errors_helpfully(self):
+        code, _, err = self.run_cli("browser", "netscape")
+        self.assertEqual(code, 2); self.assertIn("unknown browser argument", err)

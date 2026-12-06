@@ -62,7 +62,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("reset", help="clear mask state and history"); p.set_defaults(func=cmd_reset)
     p = sub.add_parser("doctor", help="diagnose environment (python, config, extension, browser)"); p.add_argument("--json", action="store_true", help="machine-readable JSON"); p.set_defaults(func=cmd_doctor)
     p = sub.add_parser("serve", help="serve current location as JSON on localhost"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8765); p.add_argument("--open", action="store_true", help="open the demo page in your browser"); p.set_defaults(func=cmd_serve)
-    p = sub.add_parser("browser", help="launch a browser with the extension loaded"); p.add_argument("--browser", default=None, help="google-chrome|chromium|microsoft-edge|brave|firefox"); p.add_argument("--url", default="https://maps.google.com"); p.add_argument("--serve", action="store_true", help="also serve CLI state on 127.0.0.1:8765 so the extension syncs (blocks; Ctrl-C to stop)"); p.set_defaults(func=cmd_browser)
+    p = sub.add_parser("browser", help="launch a browser with the extension loaded"); p.add_argument("--browser", default=None, help="google-chrome|chromium|microsoft-edge|brave|firefox"); p.add_argument("--url", default="https://maps.google.com"); p.add_argument("--serve", action="store_true", help="also serve CLI state on 127.0.0.1:8765 so the extension syncs (blocks; Ctrl-C to stop)"); p.add_argument("targets", nargs="*", metavar="[BROWSER|serve]", help="shorthand tokens, e.g. `locamask browser firefox serve`"); p.set_defaults(func=cmd_browser)
     p = sub.add_parser("extension-path", help="print path to the browser extension folder"); p.set_defaults(func=cmd_extension_path)
     p = sub.add_parser("completion", help="print shell completion script"); p.add_argument("shell", choices=["bash", "zsh", "powershell"]); p.set_defaults(func=cmd_completion)
     sp = pp.add_parser("search", help="search presets by name or note"); sp.add_argument("query"); sp.add_argument("--json", action="store_true"); sp.set_defaults(func=cmd_preset_search)
@@ -238,10 +238,23 @@ def cmd_serve(args) -> int:
 
 def cmd_browser(args) -> int:
     from .browser import launch
-    name, cmd = launch(url=args.url, browser_name=args.browser)
+    aliases = {"firefox": "firefox", "chrome": "google-chrome", "google-chrome": "google-chrome",
+               "chromium": "chromium", "edge": "microsoft-edge", "microsoft-edge": "microsoft-edge", "brave": "brave"}
+    browser_name = args.browser; serve_flag = bool(getattr(args, "serve", False))
+    for tok in getattr(args, "targets", []) or []:
+        low = str(tok).lower()
+        if low == "serve":
+            serve_flag = True
+        elif low in aliases:
+            if browser_name and browser_name != aliases[low]:
+                raise ValidationError(f"conflicting browsers: --browser {browser_name} vs {tok!r}")
+            browser_name = aliases[low]
+        else:
+            raise ValidationError(f"unknown browser argument {tok!r}; use a browser name ({', '.join(sorted(aliases))}) and/or 'serve' — e.g. `locamask browser firefox serve`")
+    name, cmd = launch(url=args.url, browser_name=browser_name)
     print(f"Launched {name} with LocaMask extension: {' '.join(cmd)}")
     print("If the extension did not load, install it manually (README: Browser extension).")
-    if getattr(args, "serve", False):
+    if serve_flag:
         from .server import serve
         print("Serving CLI state for extension sync at http://127.0.0.1:8765/location (Ctrl-C to stop)")
         serve()

@@ -43,3 +43,19 @@ class TestFirefoxManifest(unittest.TestCase):
         chrome_v = json.loads((EXT/"manifest.json").read_text(encoding="utf-8"))["version"]
         firefox_v = json.loads((EXT/"manifest.firefox.json").read_text(encoding="utf-8"))["version"]
         self.assertEqual(chrome_v, firefox_v)
+
+class TestCspSafeInjection(unittest.TestCase):
+    def test_content_uses_external_script_and_background_fallback(self):
+        content = (EXT/"content.js").read_text(encoding="utf-8")
+        self.assertIn('chrome.runtime.getURL("page.js")', content)
+        self.assertIn("dataset.locamaskConfig", content)
+        self.assertIn("locamask-inject-main", content)
+        bg = (EXT/"background.js").read_text(encoding="utf-8")
+        self.assertIn("executeScript", bg); self.assertIn('"MAIN"', bg)
+    def test_page_reads_dataset_config(self):
+        page = (EXT/"page.js").read_text(encoding="utf-8")
+        self.assertIn("currentScript", page); self.assertIn("locamaskConfig", page)
+    def test_both_manifests_have_scripting_permission(self):
+        for name in ("manifest.json", "manifest.firefox.json"):
+            m = json.loads((EXT/name).read_text(encoding="utf-8"))
+            self.assertIn("scripting", m["permissions"])

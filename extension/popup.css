@@ -8,6 +8,8 @@ input, select { display: block; width: 100%; box-sizing: border-box; margin-top:
 .toggle-row input { width: auto; accent-color: #4fbf7a; width: 18px; height: 18px; }
 button { width: 100%; padding: 10px; border: 0; border-radius: 10px; background: #4fbf7a; color: #08130c; font-size: 14px; font-weight: 600; cursor: pointer; }
 button:hover { background: #63d18d; }
+button.secondary { background: transparent; color: #4fbf7a; border: 1px solid #4fbf7a; margin-top: 8px; }
+button.secondary:hover { background: #16241b; }
 #error { color: #ff8a8a; font-size: 12px; min-height: 14px; }
 #status { color: #4fbf7a; font-size: 12px; min-height: 14px; }
 code { color: #c8d5e0; }

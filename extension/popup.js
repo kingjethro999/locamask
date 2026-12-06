@@ -16,7 +16,8 @@ var els = {
   accuracy: document.getElementById("accuracy"),
   error: document.getElementById("error"),
   status: document.getElementById("status"),
-  save: document.getElementById("save")
+  save: document.getElementById("save"),
+  sync: document.getElementById("sync")
 };
 
 PRESETS.forEach(function (p) {
@@ -59,6 +60,34 @@ els.save.addEventListener("click", function () {
   }, function () {
     els.status.textContent = (els.enabled.checked ? "Saved — mask ON at " : "Saved — mask OFF. ") + lat + ", " + lon + ". Reload tabs.";
   });
+});
+
+els.sync.addEventListener("click", function () {
+  showError("");
+  els.status.textContent = "Syncing from CLI… (run `locamask serve` in a terminal)";
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, 2500);
+  fetch("http://127.0.0.1:8765/location", { signal: ctrl.signal, cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("bad response"); return r.json(); })
+    .then(function (j) {
+      clearTimeout(timer);
+      var lat = Number(j.latitude), lon = Number(j.longitude);
+      if (!isFinite(lat) || !isFinite(lon)) throw new Error("CLI has no location set yet (try `locamask set LAT LON`)");
+      var acc = typeof j.accuracy_m === "number" ? j.accuracy_m : 25;
+      els.enabled.checked = !!j.enabled;
+      els.latitude.value = lat; els.longitude.value = lon; els.accuracy.value = acc;
+      if (j.profile_name) els.preset.value = j.profile_name;
+      chrome.storage.local.set({
+        enabled: els.enabled.checked, latitude: lat, longitude: lon,
+        accuracy_m: acc, profile_name: j.profile_name || "cli"
+      }, function () {
+        els.status.textContent = "Synced from CLI: " + lat + ", " + lon + " (mask " + (els.enabled.checked ? "ON" : "OFF") + "). Reload tabs.";
+      });
+    })
+    .catch(function () {
+      clearTimeout(timer);
+      showError("Could not reach the CLI server on 127.0.0.1:8765. Run `locamask serve` in a terminal, then sync again.");
+    });
 });
 
 load();

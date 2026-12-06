@@ -38,3 +38,19 @@ This changes what JS reads from `navigator.geolocation`. It cannot change
 **IP-based geolocation** — for that use a VPN/proxy. It also cannot spoof
 sites that cross-check multiple signals (IP, timezone, language, locale);
 educational use only.
+
+## Syncing from the CLI
+
+The popup settings and the CLI state (`locamask set …`) are separate stores.
+To make the CLI the source of truth:
+
+1. Run `locamask serve` (or one-shot `locamask browser --serve`) — it serves
+   your CLI state at `http://127.0.0.1:8765/location`.
+2. Reload the tab: `content.js` fetches the CLI state first (700 ms timeout)
+   and injects it; if the server isn't reachable it falls back to the popup
+   settings.
+3. Or open the popup and press **Sync from CLI** to copy the current CLI
+   coordinates/toggle into the popup settings immediately.
+
+After changing the extension code, reload it at `chrome://extensions`
+(refresh icon on the LocaMask card) and reload your tabs.

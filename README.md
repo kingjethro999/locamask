@@ -55,8 +55,9 @@ locamask browser firefox serve # shorthand: Firefox + sync server in one command
 Manual install (Chrome/Chromium/Edge/Brave): open `chrome://extensions`,
 enable **Developer mode**, **Load unpacked**, select the folder printed by
 `locamask extension-path`. Firefox: `about:debugging` → **This Firefox** →
-**Load Temporary Add-on** → choose `extension/manifest.json` in the folder
-above, then **reload the map tab**. Temporary add-ons are removed when
+**Load Temporary Add-on** → choose `extension/manifest.firefox.json`
+(file filter: All Files) — Firefox needs `background.scripts`, unlike
+Chrome's `service_worker` — then **reload the map tab**. Temporary add-ons are removed when
 Firefox restarts — reload it each launch, then reload your tabs.
 
 In the extension popup you can toggle the mask, type coordinates, or pick a

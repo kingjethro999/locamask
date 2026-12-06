@@ -44,3 +44,21 @@ class TestServerDemoAssets(unittest.TestCase):
                 self.assertIn("What location does this page see", html)
             finally:
                 srv.shutdown(); srv.server_close()
+
+class TestServerCors(unittest.TestCase):
+    def test_cors_headers_and_options_preflight(self):
+        import threading as _t, urllib.request as _u
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d); store = StateStore(base/"s.json", base/"h.json")
+            srv = make_server("127.0.0.1", 0, store); port = srv.server_address[1]
+            t = _t.Thread(target=srv.serve_forever, daemon=True); t.start()
+            try:
+                resp = _u.urlopen(f"http://127.0.0.1:{port}/location", timeout=5)
+                self.assertEqual(resp.headers.get("Access-Control-Allow-Origin"), "*")
+                self.assertEqual(resp.headers.get("Access-Control-Allow-Private-Network"), "true")
+                req = _u.Request(f"http://127.0.0.1:{port}/location", method="OPTIONS")
+                pre = _u.urlopen(req, timeout=5)
+                self.assertEqual(pre.status, 204)
+                self.assertIn("OPTIONS", pre.headers.get("Access-Control-Allow-Methods"))
+            finally:
+                srv.shutdown(); srv.server_close()

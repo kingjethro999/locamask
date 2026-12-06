@@ -40,3 +40,16 @@ def wrap_longitude(lon: float) -> float:
 
 def format_coordinates(latitude: float, longitude: float) -> str:
     return f"{latitude:.5f}°, {longitude:.5f}°"
+
+
+def parse_coordinate_args(parts) -> tuple[float, float]:
+    """Parse CLI coordinate tokens: ['6.41,', '5.62'], ['6.41,5.62'], or ['6.41', '5.62'].
+
+    Joining first makes the natural shell form `set LAT, LON` (comma attached
+    to latitude, longitude as the next argv token) work instead of failing
+    with "latitude must be a number, got '6.41,'".
+    """
+    tokens = " ".join(str(p) for p in parts).replace(",", " ").split()
+    if len(tokens) != 2:
+        raise ValidationError("expected two coordinates: LAT LON or LAT,LON")
+    return validate_pair(tokens[0], tokens[1])

@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from . import __version__
-from .coords import format_coordinates, parse_pair, validate_pair
+from .coords import format_coordinates, parse_coordinate_args, parse_pair, validate_pair
 from .errors import LocaMaskError
 from .geo import haversine_km, random_within_radius
 from .models import Profile
@@ -82,13 +82,7 @@ def main(argv=None) -> int:
 
 
 def cmd_set(args) -> int:
-    coords = list(args.coordinates)
-    if len(coords) == 1:
-        lat, lon = parse_pair(coords[0])
-    elif len(coords) == 2:
-        lat, lon = validate_pair(coords[0], coords[1])
-    else:
-        raise LocaMaskError("usage: locamask set LAT LON   (or  locamask set LAT,LON)")
+    lat, lon = parse_coordinate_args(args.coordinates)
     state = _store().activate_coordinates(lat, lon, label=args.label or "custom", accuracy_m=args.accuracy)
     print(f"Mask ON at {format_coordinates(lat, lon)} (profile: {state.profile_name})")
     return 0
@@ -128,8 +122,7 @@ def cmd_preset_use(args) -> int:
 
 
 def cmd_preset_add(args) -> int:
-    if len(args.coordinates) == 1: lat, lon = parse_pair(args.coordinates[0])
-    else: lat, lon = validate_pair(args.coordinates[0], args.coordinates[1])
+    lat, lon = parse_coordinate_args(args.coordinates)
     prof = profiles_mod.save_user_profile(Profile(args.name, lat, lon, note=args.note or ""))
     print(f"Saved preset {prof.name}: {format_coordinates(lat, lon)}"); return 0
 
@@ -140,10 +133,7 @@ def cmd_preset_remove(args) -> int:
 
 
 def _coords_from_args(args) -> tuple[float, float]:
-    coords = list(args.coordinates)
-    if len(coords) == 1: return parse_pair(coords[0])
-    if len(coords) == 2: return validate_pair(coords[0], coords[1])
-    raise LocaMaskError("usage: expected LAT LON or LAT,LON")
+    return parse_coordinate_args(args.coordinates)
 
 def cmd_random(args) -> int:
     store = _store()

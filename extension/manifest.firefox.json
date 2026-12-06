@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LocaMask",
-  "version": "0.18.2",
+  "version": "0.18.3",
   "description": "Mask the location websites see: override navigator.geolocation with your chosen coordinates. Educational tool \u2014 does not affect IP-based geolocation.",
   "permissions": [
     "storage"

@@ -135,3 +135,8 @@ class TestCliPresetSearchJson(CliCase):
         _, out, _ = self.run_cli("preset", "search", "school", "--json")
         names = [p["name"] for p in _json.loads(out)["presets"]]
         self.assertIn("school-gate", names); self.assertNotIn("lagos", names)
+
+class TestCommaSpaceCoordinates(CliCase):
+    def test_set_with_comma_space(self):
+        code, out, err = self.run_cli("set", "6.41169,", "5.62922")
+        self.assertEqual(code, 0, err); self.assertIn("6.41169", out)

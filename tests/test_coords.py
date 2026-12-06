@@ -21,3 +21,12 @@ class TestCoords(unittest.TestCase):
         self.assertEqual(wrap_longitude(180), -180.0) if False else self.assertIn(wrap_longitude(180), (180.0, -180.0))
     def test_format(self): self.assertEqual(format_coordinates(8.85467, 7.91479), "8.85467°, 7.91479°")
 if __name__ == "__main__": unittest.main()
+
+class TestParseCoordinateArgs(unittest.TestCase):
+    def test_comma_space_and_plain_forms(self):
+        from locamask.coords import parse_coordinate_args
+        self.assertEqual(parse_coordinate_args(["6.41169,", "5.62922"]), (6.41169, 5.62922))
+        self.assertEqual(parse_coordinate_args(["6.41169,5.62922"]), (6.41169, 5.62922))
+        self.assertEqual(parse_coordinate_args(["6.41169", "5.62922"]), (6.41169, 5.62922))
+        with self.assertRaises(Exception): parse_coordinate_args(["6.41"])
+        with self.assertRaises(Exception): parse_coordinate_args(["6.41", "5.62", "extra"])

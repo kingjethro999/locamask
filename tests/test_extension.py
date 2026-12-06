@@ -33,3 +33,13 @@ class TestExtensionCliSync(unittest.TestCase):
     def test_manifest_allows_localhost_cli(self):
         m = json.loads((EXT/"manifest.json").read_text(encoding="utf-8"))
         self.assertTrue(any("127.0.0.1:8765" in p for p in m["host_permissions"]))
+
+class TestFirefoxManifest(unittest.TestCase):
+    def test_firefox_uses_background_scripts_not_service_worker(self):
+        m = json.loads((EXT/"manifest.firefox.json").read_text(encoding="utf-8"))
+        self.assertEqual(m["background"], {"scripts": ["background.js"]})
+        self.assertNotIn("service_worker", json.dumps(m.get("background", {})))
+    def test_firefox_manifest_version_matches_chrome_manifest(self):
+        chrome_v = json.loads((EXT/"manifest.json").read_text(encoding="utf-8"))["version"]
+        firefox_v = json.loads((EXT/"manifest.firefox.json").read_text(encoding="utf-8"))["version"]
+        self.assertEqual(chrome_v, firefox_v)

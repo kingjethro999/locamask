@@ -1,14 +1,14 @@
 #!/bin/sh
 # LocaMask installer for Linux/macOS.
 # Creates an isolated venv (no sudo, no system-python breakage) and links
-# the `viddown` command into ~/.local/bin.
+# the `locamask` command into ~/.local/bin.
 #   ./install.sh              install / reinstall (editable, from this checkout)
 #   ./install.sh --uninstall  remove the ~/.local/bin entry (keeps the venv)
 #   ./install.sh --uninstall --purge   also delete the venv
 # Env overrides: VIDOWN_VENV, VIDOWN_BIN_DIR
 set -eu
 
-APP_NAME="viddown"
+APP_NAME="locamask"
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 VENV_DIR="${LOCAMASK_VENV:-$HOME/.local/share/locamask-venv}"
 BIN_DIR="${LOCAMASK_BIN_DIR:-$HOME/.local/bin}"

@@ -24,8 +24,10 @@ if __name__ == "__main__": unittest.main()
 class TestExtensionCliSync(unittest.TestCase):
     def test_content_fetches_cli_location(self):
         content = (EXT/"content.js").read_text(encoding="utf-8")
-        self.assertIn("127.0.0.1:8765/location", content)
-        self.assertIn("fetchCliConfig", content)
+        self.assertIn("locamask-get-config", content)
+        bg = (EXT/"background.js").read_text(encoding="utf-8")
+        self.assertIn("127.0.0.1:8765/location", bg)
+        self.assertIn("locamask-get-config", bg)
     def test_popup_has_sync_button_and_logic(self):
         html = (EXT/"popup.html").read_text(encoding="utf-8")
         js = (EXT/"popup.js").read_text(encoding="utf-8")

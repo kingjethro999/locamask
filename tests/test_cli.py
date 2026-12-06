@@ -140,3 +140,15 @@ class TestCommaSpaceCoordinates(CliCase):
     def test_set_with_comma_space(self):
         code, out, err = self.run_cli("set", "6.41169,", "5.62922")
         self.assertEqual(code, 0, err); self.assertIn("6.41169", out)
+
+class TestBrowserServe(CliCase):
+    def test_browser_serve_starts_sync_server(self):
+        with patch("locamask.browser.launch", return_value=("chromium", ["chromium", "https://example.com"])) as mock_launch, \
+             patch("locamask.server.serve") as mock_serve:
+            code, out, err = self.run_cli("browser", "--serve", "--url", "https://example.com")
+            self.assertEqual(code, 0, err)
+            self.assertTrue(mock_launch.called); mock_serve.assert_called_once_with()
+    def test_browser_without_serve_does_not_block(self):
+        with patch("locamask.browser.launch", return_value=("chromium", ["chromium"])), \
+             patch("locamask.server.serve") as mock_serve:
+            self.assertEqual(self.run_cli("browser")[0], 0); mock_serve.assert_not_called()

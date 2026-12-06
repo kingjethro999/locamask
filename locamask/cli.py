@@ -4,7 +4,7 @@ import argparse, json, sys
 from pathlib import Path
 from . import __version__
 from .coords import format_coordinates, parse_coordinate_args, parse_pair, validate_pair
-from .errors import LocaMaskError
+from .errors import LocaMaskError, ValidationError
 from .geo import haversine_km, random_within_radius
 from .models import Profile
 from .state import StateStore

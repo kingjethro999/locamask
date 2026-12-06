@@ -20,3 +20,16 @@ class TestExtension(unittest.TestCase):
     def test_content_injects_page(self):
         self.assertIn("page.js", (EXT/"content.js").read_text(encoding="utf-8"))
 if __name__ == "__main__": unittest.main()
+
+class TestExtensionCliSync(unittest.TestCase):
+    def test_content_fetches_cli_location(self):
+        content = (EXT/"content.js").read_text(encoding="utf-8")
+        self.assertIn("127.0.0.1:8765/location", content)
+        self.assertIn("fetchCliConfig", content)
+    def test_popup_has_sync_button_and_logic(self):
+        html = (EXT/"popup.html").read_text(encoding="utf-8")
+        js = (EXT/"popup.js").read_text(encoding="utf-8")
+        self.assertIn('id="sync"', html); self.assertIn("127.0.0.1:8765/location", js)
+    def test_manifest_allows_localhost_cli(self):
+        m = json.loads((EXT/"manifest.json").read_text(encoding="utf-8"))
+        self.assertTrue(any("127.0.0.1:8765" in p for p in m["host_permissions"]))

@@ -8,3 +8,23 @@ chrome.runtime.onInstalled.addListener(function () {
     if (Object.keys(missing).length) chrome.storage.local.set(missing);
   });
 });
+
+// Fallback injector for strict-CSP pages: the content script asks us (its
+// <script src> was blocked); scripting.executeScript in the MAIN world is a
+// privileged extension API and is not subject to the page's CSP.
+var api = typeof browser !== "undefined" ? browser : chrome;
+if (api.runtime && api.runtime.onMessage) {
+  api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+    if (!msg || msg.type !== "locamask-inject-main" || !sender.tab || !sender.tab.id || !api.scripting) return;
+    var target = { tabId: sender.tab.id };
+    api.scripting.executeScript({
+      target: target, world: "MAIN",
+      func: function (cfg) { window.__LOCAMASK__ = cfg; },
+      args: [msg.cfg]
+    }).then(function () {
+      return api.scripting.executeScript({ target: target, world: "MAIN", files: ["page.js"] });
+    }).then(function () { sendResponse({ ok: true }); })
+      .catch(function () { sendResponse({ ok: false }); });
+    return true;  // async sendResponse (Chrome MV3)
+  });
+}

@@ -55,7 +55,8 @@ python3 scripts/bump_version.py --check
   `paths.py` XDG/`LOCAMASK_HOME` locations · `storage.py` atomic 0600 JSON ·
   `profiles.py` built-in + user presets · `state.py` on/off/history ·
   `server.py` localhost JSON API · `browser.py` launch Chromium w/ extension ·
-  `doctor.py` diagnostics · `completion.py` shell completions.
+  `doctor.py` diagnostics · `completion.py` shell completions ·
+  `install.sh`/`install.ps1` one-shot installers (venv + PATH link).
 - `extension/` MV3 extension: `content.js` injects `page.js` (page-world
   `navigator.geolocation` override), `popup.*` sets coords/toggles, presets.
 

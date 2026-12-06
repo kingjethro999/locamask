@@ -150,5 +150,5 @@ Python 3.10+ only. `./install.sh` / `.\install.ps1`, `pip install -e .`, `python
 Your user config/state dirs (`LOCAMASK_HOME` overrides), files `0600`.
 Nothing is uploaded; uninstalling is deleting those folders + the extension.
 
-**Firefox?** Load temporary add-on from `extension/manifest.json`
+**Firefox?** Load temporary add-on from `extension/manifest.firefox.json`
 (README → Browser extension). Chrome-family can use `locamask browser`.

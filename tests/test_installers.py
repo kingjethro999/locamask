@@ -6,11 +6,14 @@ class TestInstallers(unittest.TestCase):
         sh = (ROOT/"install.sh").read_text(encoding="utf-8")
         self.assertIn("venv", sh); self.assertIn(".local/bin", sh); self.assertIn("--uninstall", sh)
         self.assertIn("LOCAMASK_VENV", sh)
+        self.assertIn('APP_NAME="locamask"', sh)
+        self.assertNotIn("viddown", sh.lower())
         if shutil.which("sh"):
             r = subprocess.run(["sh", "-n", str(ROOT/"install.sh")], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
     def test_ps1_structure(self):
         ps1 = (ROOT/"install.ps1").read_text(encoding="utf-8")
         self.assertIn("LOCALAPPDATA", ps1); self.assertIn("Scripts\\", ps1)
+        self.assertNotIn("viddown", ps1.lower())
         self.assertIn("$App.exe", ps1); self.assertIn("-Uninstall", ps1); self.assertIn('"User"', ps1)
 if __name__ == "__main__": unittest.main()

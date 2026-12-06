@@ -37,6 +37,7 @@ def sync_version(root: Path, version: str) -> None:
     _sync(root / "locamask" / "__init__.py", r'__version__\s*=\s*"[^"]*"', f'__version__ = "{version}"')
     _sync(root / "pyproject.toml", r'(?m)^(version\s*=\s*)"[^"]*"', rf'\g<1>"{version}"')
     _sync(root / "extension" / "manifest.json", r'("version"\s*:\s*)"[^"]*"', rf'\g<1>"{version}"')
+    _sync(root / "extension" / "manifest.firefox.json", r'("version"\s*:\s*)"[^"]*"', rf'\g<1>"{version}"')
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Bump version (patch+1, 9->minor, 99->major)")

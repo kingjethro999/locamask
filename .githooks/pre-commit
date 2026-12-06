@@ -5,7 +5,7 @@ set -e
 if [ -f scripts/bump_version.py ]; then
   python3 scripts/bump_version.py >/dev/null
 fi
-for f in VERSION locamask/__init__.py pyproject.toml extension/manifest.json; do
+for f in VERSION locamask/__init__.py pyproject.toml extension/manifest.json extension/manifest.firefox.json; do
   if [ -f "$f" ]; then git add "$f" 2>/dev/null || true; fi
 done
 exit 0

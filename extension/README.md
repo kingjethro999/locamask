@@ -54,3 +54,22 @@ To make the CLI the source of truth:
 
 After changing the extension code, reload it at `chrome://extensions`
 (refresh icon on the LocaMask card) and reload your tabs.
+
+## Strict-CSP sites (injection cascade)
+
+Some sites (including OpenFreeMap-based ones) send a CSP without
+`'unsafe-inline'`, which blocks classic inline-`<script>` injection
+(`Executing inline script violates CSP …`). The content script therefore
+injects `page.js` in this order, first success wins:
+
+1. **External extension script** (`<script src=chrome-extension://…/page.js>`,
+   config in `dataset`) — allowed when the page CSP lists the extension origin.
+2. **Privileged MAIN-world injection** via the background
+   (`scripting.executeScript`, config set first, then `page.js` file) —
+   not subject to page CSP.
+3. Inline script text (fallback for pages without CSP).
+
+Config itself is resolved by the background: it fetches
+`http://127.0.0.1:8765/location` in the privileged extension context
+(loopback fetch from an HTTPS page's content script is blocked as mixed
+content in Chromium) and falls back to popup storage.

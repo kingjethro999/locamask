@@ -12,30 +12,25 @@
   var DEFAULTS = { enabled: false, latitude: 8.84979, longitude: 7.87825, accuracy_m: 25, profile_name: "school-gate" };
   var CLI_URL = "http://127.0.0.1:8765/location";
 
+  // Ask the background (privileged context) for the config: it fetches the
+  // CLI server itself (loopback fetch from this HTTPS-page content script is
+  // blocked as mixed content in Chromium) and falls back to popup storage.
+  // CLI_URL above documents the endpoint; the fetch lives in background.js.
   function fetchCliConfig(timeoutMs) {
     return new Promise(function (resolve) {
+      var settled = false;
+      var timer = setTimeout(function () { if (!settled) { settled = true; resolve(null); } }, timeoutMs + 500);
       try {
-        var ctrl = new AbortController();
-        var timer = setTimeout(function () { ctrl.abort(); resolve(null); }, timeoutMs);
-        fetch(CLI_URL, { signal: ctrl.signal, cache: "no-store" })
-          .then(function (r) { clearTimeout(timer); return r.ok ? r.json() : null; })
-          .then(function (j) {
-            clearTimeout(timer);
-            if (j && typeof j.latitude === "number" && typeof j.longitude === "number") {
-              resolve({
-                enabled: !!j.enabled,
-                latitude: j.latitude,
-                longitude: j.longitude,
-                accuracy_m: typeof j.accuracy_m === "number" ? j.accuracy_m : 25,
-                profile_name: j.profile_name || "cli"
-              });
-            } else {
-              resolve(null);
-            }
-          })
-          .catch(function () { clearTimeout(timer); resolve(null); });
+        chrome.runtime.sendMessage({ type: "locamask-get-config" }, function (resp) {
+          clearTimeout(timer);
+          if (settled) return;
+          settled = true;
+          if (chrome.runtime.lastError || !resp || typeof resp.latitude !== "number") resolve(null);
+          else resolve(resp);
+        });
       } catch (e) {
-        resolve(null);
+        clearTimeout(timer);
+        if (!settled) { settled = true; resolve(null); }
       }
     });
   }

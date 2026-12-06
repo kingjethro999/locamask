@@ -9,12 +9,36 @@ chrome.runtime.onInstalled.addListener(function () {
   });
 });
 
-// Fallback injector for strict-CSP pages: the content script asks us (its
-// <script src> was blocked); scripting.executeScript in the MAIN world is a
-// privileged extension API and is not subject to the page's CSP.
 var api = typeof browser !== "undefined" ? browser : chrome;
+
+// Config resolution for content scripts: fetch the CLI state HERE (privileged
+// extension context — loopback fetch from an HTTPS page's content script is
+// blocked as mixed content in Chromium), falling back to popup storage.
 if (api.runtime && api.runtime.onMessage) {
   api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
+    if (msg && msg.type === "locamask-get-config") {
+      (async function () {
+        try {
+          var ctrl = new AbortController();
+          var timer = setTimeout(function () { ctrl.abort(); }, 700);
+          var r = await fetch("http://127.0.0.1:8765/location", { signal: ctrl.signal, cache: "no-store" });
+          clearTimeout(timer);
+          if (r.ok) {
+            var j = await r.json();
+            if (j && typeof j.latitude === "number" && typeof j.longitude === "number") {
+              sendResponse({
+                enabled: !!j.enabled, latitude: j.latitude, longitude: j.longitude,
+                accuracy_m: typeof j.accuracy_m === "number" ? j.accuracy_m : 25,
+                profile_name: j.profile_name || "cli"
+              });
+              return;
+            }
+          }
+        } catch (e) { /* fall through to storage */ }
+        api.storage.local.get(DEFAULTS, function (stored) { sendResponse(stored || DEFAULTS); });
+      })();
+      return true;  // async sendResponse (Chrome MV3)
+    }
     if (!msg || msg.type !== "locamask-inject-main" || !sender.tab || !sender.tab.id || !api.scripting) return;
     var target = { tabId: sender.tab.id };
     api.scripting.executeScript({

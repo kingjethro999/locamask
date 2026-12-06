@@ -18,6 +18,9 @@ git clone https://github.com/kingjethro999/locamask.git
 cd locamask
 ./scripts/install-hooks.sh     # optional unless you commit: version-bump hook
 pip install -e .               # optional: provides the `locamask` command
+./install.sh                   # …or the one-shot installer (Linux/macOS):
+                               # venv + ~/.local/bin link, --uninstall to undo
+.\install.ps1                  # Windows PowerShell equivalent (venv + PATH shim)
 # …or just run it from the checkout, no install needed:
 python3 -m locamask --help
 ```
@@ -125,7 +128,7 @@ No — only reported (GPS/browser) location. IP geolocation needs a VPN/proxy
 (see the limitation box at the top and `docs/limitations-and-ethics.md`).
 
 **Do I need to install anything?**
-Python 3.10+ only. `pip install -e .`, `python3 -m locamask …`, or
+Python 3.10+ only. `./install.sh` / `.\install.ps1`, `pip install -e .`, `python3 -m locamask …`, or
 `./locamask.sh …` from a checkout all work.
 
 **Where is my data?**

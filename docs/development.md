@@ -35,3 +35,11 @@ make check           # tests + compileall + version check (needs `make`)
    keeping the `__main__` guard last.
 2. Smoke-test it with a temp `LOCAMASK_HOME`.
 3. Tests in `tests/test_cli.py`, then commit handler and tests separately.
+
+## One-shot installers
+- `./install.sh` (Linux/macOS): creates/reuses `~/.local/share/locamask-venv`,
+  editable-installs this checkout, links `locamask` into `~/.local/bin`.
+  `./install.sh --uninstall [--purge]` removes the link (and venv with --purge).
+  Overrides: `LOCAMASK_VENV`, `LOCAMASK_BIN_DIR`.
+- `.\install.ps1` (Windows): same flow under `%LOCALAPPDATA%` with a
+  `locamask.cmd` shim added to the user PATH; `-Uninstall [-Purge]` to undo.

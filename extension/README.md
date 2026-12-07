@@ -121,3 +121,19 @@ source, not a requirement:
   extension storage is the fallback truth, the CLI (when reachable) is the
   shared truth across tabs/contexts. Without the CLI, everything still works
   per-browser-profile; profiles just don't roam to other machines.
+
+## Packaging (Chrome + Firefox zips)
+
+```sh
+python3 scripts/bundle-extension.py            # both, concurrently -> dist-extension/
+python3 scripts/bundle-extension.py chrome     # just locamask-chrome.zip
+python3 scripts/bundle-extension.py firefox --outdir ~/Desktop
+```
+
+- `locamask-chrome.zip` — `manifest.json` as-is (MV3 `service_worker` background).
+- `locamask-firefox.zip` — `manifest.firefox.json` written as `manifest.json`
+  (`background.scripts`; Firefox has no extension service workers).
+All other files are identical between the two zips; neither contains the
+other browser's manifest file. Load the Chrome zip unpacked in
+`chrome://extensions`, or use the Firefox zip via **Load Temporary Add-on**
+(or sign it for permanent AMO/self-distribution installs).

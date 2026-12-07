@@ -1,4 +1,4 @@
-import subprocess, unittest
+import os, subprocess, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 class TestManualPublishing(unittest.TestCase):
@@ -14,7 +14,8 @@ class TestManualPublishing(unittest.TestCase):
         self.assertIn("PYPI_API_TOKEN", script)
         self.assertIn("twine", script); self.assertIn("upload", script)
         self.assertIn("--dry-run", script)
-        self.assertTrue((ROOT/"scripts"/"publish-pypi.sh").stat().st_mode & 0o111)
+        if os.name == "posix":  # Windows checkouts don't preserve exec bits
+            self.assertTrue((ROOT/"scripts"/"publish-pypi.sh").stat().st_mode & 0o111)
         if __import__("shutil").which("sh"):
             r = subprocess.run(["sh", "-n", str(ROOT/"scripts"/"publish-pypi.sh")], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)

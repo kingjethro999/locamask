@@ -12,3 +12,7 @@ htmlcov/
 .idea/
 .vscode/
 *.log
+.env
+.env.*
+!.env.example
+dist-pypi/

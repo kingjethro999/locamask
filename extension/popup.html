@@ -7,22 +7,37 @@
 </head>
 <body>
   <main>
-    <h1>LocaMask</h1>
-    <p class="hint">Sets the location websites see via
-      <code>navigator.geolocation</code>. Does <strong>not</strong> hide
-      IP-based location — use a VPN for that.</p>
+    <header class="brand">
+      <img src="assets/icon48.png" alt="" width="38" height="38">
+      <div>
+        <h1>LocaMask</h1>
+        <p>Mask your browser location</p>
+      </div>
+    </header>
 
-    <label class="row toggle-row">
-      <span>Mask location</span>
-      <input id="enabled" type="checkbox">
-    </label>
+    <p class="hint">Websites will see these coordinates instead of your real
+      fix. Your IP address can still reveal your rough area, so use a VPN
+      if that matters.</p>
+
+    <div class="toggle-panel">
+      <label class="toggle-row">
+        <span>Mask location</span>
+        <input id="enabled" type="checkbox">
+      </label>
+    </div>
+
+    <h2>Coordinates</h2>
 
     <label>Preset
       <select id="preset"></select>
     </label>
 
-    <label>Latitude <input id="latitude" type="number" step="any" min="-90" max="90"></label>
-    <label>Longitude <input id="longitude" type="number" step="any" min="-180" max="180"></label>
+    <div class="coords-row">
+      <label>Latitude <input id="latitude" type="number" step="any" min="-90" max="90"></label>
+      <label>Longitude <input id="longitude" type="number" step="any" min="-180" max="180"></label>
+    </div>
+    <p class="field-hint">Latitude -90 to 90. Longitude -180 to 180.</p>
+
     <label>Accuracy (metres) <input id="accuracy" type="number" step="any" min="0"></label>
 
     <p id="error" role="alert"></p>

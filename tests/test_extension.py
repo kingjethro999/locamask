@@ -107,3 +107,19 @@ class TestCustomControls(unittest.TestCase):
         self.assertIn("stepFieldValue", js); self.assertIn("pointerdown", js)
         self.assertIn("setPreset", js); self.assertIn("aria-expanded", js)
         self.assertNotIn("els.preset.value", js)
+
+class TestLiveSync(unittest.TestCase):
+    def test_content_live_updates(self):
+        content = (EXT/"content.js").read_text(encoding="utf-8")
+        self.assertIn("__locamask_config__", content)
+        self.assertIn("storage.onChanged", content)
+        self.assertIn("2000", content)  # CLI poll interval
+    def test_page_reads_live_config(self):
+        page = (EXT/"page.js").read_text(encoding="utf-8")
+        self.assertIn("function readCfg", page)
+        self.assertIn("__locamask_config__", page)
+    def test_popup_write_through_and_instant_toggle(self):
+        js = (EXT/"popup.js").read_text(encoding="utf-8")
+        self.assertIn('method: "POST"', js)
+        self.assertIn('addEventListener("change"', js)
+        self.assertIn("persistFromFields", js)

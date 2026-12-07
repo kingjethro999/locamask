@@ -1,5 +1,12 @@
 # LocaMask
 
+[![CI](https://github.com/kingjethro999/locamask/actions/workflows/ci.yml/badge.svg)](https://github.com/kingjethro999/locamask/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kingjethro999/locamask)](https://github.com/kingjethro999/locamask/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/kingjethro999/locamask?style=social)](https://github.com/kingjethro999/locamask/stargazers)
+
+![LocaMask extension popup](docs/assets/popup.png)
+
 **Locally toggle and mask the location your browser and apps report** — a
 Python CLI plus a browser extension, built as an educational cyber-security
 project. Point maps and websites at nearby coordinates (your school gate,

@@ -137,6 +137,42 @@ button.secondary:active { transform: scale(0.98); }
 #status { color: var(--gold); font-size: 12px; min-height: 16px; margin: 4px 0 0; }
 code { color: var(--blue-light); }
 
+
+/* Custom dropdown (replaces native <select>): gold check = selected. */
+.field-label { display: block; font-size: 13px; font-weight: 600; color: #c7d6e8; margin: 12px 0 0; }
+.dropdown { position: relative; margin-top: 6px; }
+.preset-button {
+  width: 100%; margin: 0; padding: 9px 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, transform 120ms ease-out;
+}
+.preset-button:hover { border-color: var(--blue-light); background: #122a44; }
+.preset-button:active { transform: scale(0.99); }
+.preset-button .chevron { flex: none; color: var(--gold); transition: transform 180ms ease-out; }
+.preset-button[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.preset-list {
+  list-style: none; margin: 6px 0 0; padding: 6px;
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 20;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+.preset-list[hidden] { display: none; }
+.preset-option {
+  width: 100%; margin: 0; padding: 8px 10px;
+  display: flex; align-items: center; gap: 10px;
+  background: transparent; border: 0; border-radius: 8px;
+  color: var(--text); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.preset-option:hover { background: rgba(61, 123, 219, 0.16); }
+.preset-option .preset-meta { color: var(--muted); font-size: 11px; margin-left: auto; }
+.preset-option .preset-check { color: var(--gold); opacity: 0; flex: none; }
+.preset-option[aria-selected="true"] { background: rgba(227, 179, 65, 0.14); color: var(--gold); }
+.preset-option[aria-selected="true"] .preset-check { opacity: 1; }
+.preset-option:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 1px; }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .switch-knob { transition: none; }

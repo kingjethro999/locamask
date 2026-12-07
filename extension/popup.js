@@ -10,7 +10,10 @@ var DEFAULTS = { enabled: false, latitude: 8.84979, longitude: 7.87825, accuracy
 
 var els = {
   enabled: document.getElementById("enabled"),
-  preset: document.getElementById("preset"),
+  presetButton: document.getElementById("presetButton"),
+  presetButtonText: document.getElementById("presetButtonText"),
+  presetList: document.getElementById("presetList"),
+  presetDropdown: document.getElementById("presetDropdown"),
   latitude: document.getElementById("latitude"),
   longitude: document.getElementById("longitude"),
   accuracy: document.getElementById("accuracy"),
@@ -20,12 +23,61 @@ var els = {
   sync: document.getElementById("sync")
 };
 
-PRESETS.forEach(function (p) {
-  var opt = document.createElement("option");
-  opt.value = p.name;
-  opt.textContent = p.name + " (" + p.latitude.toFixed(5) + ", " + p.longitude.toFixed(5) + ")";
-  els.preset.appendChild(opt);
+var presetOptions = PRESETS.slice();
+var currentPreset = "";
+var CHECK_SVG = '<svg class="preset-check" viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function renderPresetOptions() {
+  els.presetList.innerHTML = "";
+  presetOptions.forEach(function (p) {
+    var li = document.createElement("li");
+    li.setAttribute("role", "presentation");
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "preset-option"; b.setAttribute("role", "option");
+    b.dataset.value = p.name;
+    b.setAttribute("aria-selected", p.name === currentPreset ? "true" : "false");
+    b.innerHTML = '<span class="preset-name"></span><span class="preset-meta"></span>' + CHECK_SVG;
+    b.querySelector(".preset-name").textContent = p.name;
+    b.querySelector(".preset-meta").textContent =
+      typeof p.latitude === "number" ? "(" + p.latitude.toFixed(5) + ", " + p.longitude.toFixed(5) + ")" : "custom";
+    b.addEventListener("click", function () {
+      setPreset(p.name, true);
+      closePresetList(); els.presetButton.focus();
+    });
+    li.appendChild(b); els.presetList.appendChild(li);
+  });
+}
+
+function setPreset(name, applyCoords) {
+  currentPreset = name || "";
+  if (currentPreset && !presetOptions.some(function (p) { return p.name === currentPreset; })) {
+    presetOptions.push({ name: currentPreset, latitude: null, longitude: null });
+  }
+  renderPresetOptions();
+  els.presetButtonText.textContent = currentPreset || "Select preset";
+  if (applyCoords) {
+    var p = presetOptions.filter(function (x) { return x.name === currentPreset; })[0];
+    if (p && typeof p.latitude === "number") { els.latitude.value = p.latitude; els.longitude.value = p.longitude; }
+  }
+}
+
+function closePresetList() {
+  els.presetList.hidden = true;
+  els.presetButton.setAttribute("aria-expanded", "false");
+}
+els.presetButton.addEventListener("click", function () {
+  var open = els.presetList.hidden;
+  els.presetList.hidden = !open;
+  els.presetButton.setAttribute("aria-expanded", String(open));
 });
+document.addEventListener("click", function (e) {
+  if (!els.presetDropdown.contains(e.target)) closePresetList();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !els.presetList.hidden) { closePresetList(); els.presetButton.focus(); }
+});
+renderPresetOptions();
+setPreset("school-gate", false);
 
 function showError(msg) { els.error.textContent = msg || ""; els.status.textContent = ""; }
 
@@ -35,21 +87,10 @@ function load() {
     els.latitude.value = cfg.latitude;
     els.longitude.value = cfg.longitude;
     els.accuracy.value = cfg.accuracy_m;
-    var known = PRESETS.some(function (x) { return x.name === cfg.profile_name; });
-    if (!known && cfg.profile_name) {
-      var opt = document.createElement("option");
-      opt.value = cfg.profile_name; opt.textContent = cfg.profile_name;
-      els.preset.appendChild(opt);
-    }
-    els.preset.value = cfg.profile_name || "";
+    setPreset(cfg.profile_name || "", false);
     els.status.textContent = cfg.enabled ? "Mask ON — reload tabs to apply." : "Mask OFF — real location passes through.";
   });
 }
-
-els.preset.addEventListener("change", function () {
-  var p = PRESETS.filter(function (x) { return x.name === els.preset.value; })[0];
-  if (p) { els.latitude.value = p.latitude; els.longitude.value = p.longitude; }
-});
 
 els.save.addEventListener("click", function () {
   var lat = parseFloat(els.latitude.value);
@@ -62,7 +103,7 @@ els.save.addEventListener("click", function () {
   chrome.storage.local.set({
     enabled: els.enabled.checked,
     latitude: lat, longitude: lon, accuracy_m: acc,
-    profile_name: els.preset.value || "custom"
+    profile_name: currentPreset || "custom"
   }, function () {
     els.status.textContent = (els.enabled.checked ? "Saved — mask ON at " : "Saved — mask OFF. ") + lat + ", " + lon + ". Reload tabs.";
   });
@@ -82,7 +123,7 @@ els.sync.addEventListener("click", function () {
       var acc = typeof j.accuracy_m === "number" ? j.accuracy_m : 25;
       els.enabled.checked = !!j.enabled;
       els.latitude.value = lat; els.longitude.value = lon; els.accuracy.value = acc;
-      if (j.profile_name) els.preset.value = j.profile_name;
+      setPreset(j.profile_name || "custom", false);
       chrome.storage.local.set({
         enabled: els.enabled.checked, latitude: lat, longitude: lon,
         accuracy_m: acc, profile_name: j.profile_name || "cli"

@@ -31,9 +31,14 @@
 
     <h2>Coordinates</h2>
 
-    <label>Preset
-      <select id="preset"></select>
-    </label>
+    <span class="field-label" id="presetLabel">Preset</span>
+    <div class="dropdown" id="presetDropdown">
+      <button type="button" id="presetButton" class="preset-button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="presetLabel presetButtonText">
+        <span id="presetButtonText">Select preset</span>
+        <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul id="presetList" class="preset-list" role="listbox" aria-label="Presets" hidden></ul>
+    </div>
 
     <div class="coords-row">
       <label>Latitude <span class="field-stepper"><input id="latitude" type="number" step="any" min="-90" max="90"><span class="stepper-btns"><button type="button" class="step-btn" data-target="latitude" data-step="0.0001" data-min="-90" data-max="90" data-decimals="5" aria-label="Increase latitude"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="step-btn" data-target="latitude" data-step="-0.0001" data-min="-90" data-max="90" data-decimals="5" aria-label="Decrease latitude"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></label>

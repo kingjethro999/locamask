@@ -46,9 +46,13 @@ To make the CLI the source of truth:
 
 1. Run `locamask serve` (or one-shot `locamask browser --serve`) — it serves
    your CLI state at `http://127.0.0.1:8765/location`.
-2. Reload the tab: `content.js` fetches the CLI state first (700 ms timeout)
-   and injects it; if the server isn't reachable it falls back to the popup
-   settings.
+2. Reload the tab once: `content.js` fetches the CLI state first (700 ms
+   timeout, via the background — see below) and injects it; if the server
+   isn't reachable it falls back to the popup settings.
+3. After that first load, updates are live: the content script polls the CLI
+   every 2s (and reacts to popup storage changes instantly), updating a
+   `#\_\_locamask_config\_\_` JSON element that `page.js` re-reads on every
+   geolocation call — `locamask off` / popup toggle applies without reload.
 3. Or open the popup and press **Sync from CLI** to copy the current CLI
    coordinates/toggle into the popup settings immediately.
 

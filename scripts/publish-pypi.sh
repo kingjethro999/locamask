@@ -32,14 +32,29 @@ if [ "$ALLOW_DIRTY" != 1 ] && [ -n "$(git status --porcelain 2>/dev/null)" ]; th
   exit 1
 fi
 
-# Parse only the two known keys; never source the file as shell code.
+# Parse known keys (case-insensitive); never source the file as shell code.
+# Tolerates: PYPI_API_TOKEN=pypi-..., pypi=pypi-..., a bare pypi-... line,
+# and surrounding quotes/spaces. The token value itself is never printed.
 PYPI_API_TOKEN=""; PYPI_REPOSITORY_URL=""
 while IFS='=' read -r key value || [ -n "$key" ]; do
-  case "$key" in
-    PYPI_API_TOKEN|TWINE_PASSWORD) PYPI_API_TOKEN=$value ;;
-    PYPI_REPOSITORY_URL) PYPI_REPOSITORY_URL=$value ;;
+  trimmed=$(printf '%s' "$value" | sed 's/^ *//; s/ *$//')
+  trimmed=$(printf '%s' "$trimmed" | sed "s/^'//; s/'$//; s/^\"//; s/\"$//")
+  lower_key=$(printf '%s' "$key" | tr '[:upper:]' '[:lower:]' | tr -d ' ')
+  case "$lower_key" in
+    pypi_api_token|twine_password|pypi_token|api_token|token|pypi)
+      if [ -n "$trimmed" ]; then PYPI_API_TOKEN=$trimmed; fi ;;
+    pypi_repository_url|repository_url)
+      PYPI_REPOSITORY_URL=$trimmed ;;
+    *)
+      case "$key" in
+        pypi-*) PYPI_API_TOKEN=$key ;;
+      esac ;;
   esac
 done < .env
+case "$PYPI_API_TOKEN" in
+  pypi-*) ;;
+  AgEI*) PYPI_API_TOKEN="pypi-$PYPI_API_TOKEN" ;;  # stored without prefix
+esac
 if [ -z "$PYPI_API_TOKEN" ]; then
   echo "error: PYPI_API_TOKEN is empty in .env" >&2; exit 1
 fi

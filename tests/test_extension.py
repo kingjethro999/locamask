@@ -86,3 +86,24 @@ class TestRoundedShell(unittest.TestCase):
         css = (EXT/"popup.css").read_text(encoding="utf-8")
         self.assertIn("border-radius: 18px", css)   # main shell
         self.assertIn("padding: 8px", css)          # body inset creating the margin
+
+class TestCustomControls(unittest.TestCase):
+    def test_custom_switch_and_no_native_select(self):
+        html = (EXT/"popup.html").read_text(encoding="utf-8")
+        self.assertIn('class="switch-input"', html)
+        self.assertIn("switch-track", html)
+        self.assertNotIn('<select id="preset"', html)
+        self.assertIn('id="presetButton"', html); self.assertIn('id="presetList"', html)
+    def test_custom_stepper_buttons_and_hidden_native_spinners(self):
+        html = (EXT/"popup.html").read_text(encoding="utf-8")
+        for fid in ("latitude", "longitude", "accuracy"):
+            self.assertIn(f'data-target="{fid}"', html)
+        self.assertIn("step-btn", html)
+        css = (EXT/"popup.css").read_text(encoding="utf-8")
+        self.assertIn("::-webkit-outer-spin-button", css)
+        self.assertIn(".switch-knob", css); self.assertIn(".preset-option", css)
+    def test_popup_js_stepper_and_dropdown_logic(self):
+        js = (EXT/"popup.js").read_text(encoding="utf-8")
+        self.assertIn("stepFieldValue", js); self.assertIn("pointerdown", js)
+        self.assertIn("setPreset", js); self.assertIn("aria-expanded", js)
+        self.assertNotIn("els.preset.value", js)

@@ -32,8 +32,7 @@ Local apps ──HTTP 127.0.0.1──▶ locamask serve ──reads same state f
 
 1. `locamask preset use school-gate` → `StateStore.activate()` writes
    `state.json` (enabled, coords, accuracy, timestamp) + history entry.
-2. Browser: content script reads `chrome.storage.local` (set via popup —
-   note the popup and CLI store settings in their own native stores; both
+2. Browser: content script reads `chrome.storage.local` (set via popup. Note the popup and CLI store settings in their own native stores; both
    hold the same preset coordinates) and injects config + `page.js`.
 3. Site calls `navigator.geolocation.getCurrentPosition(cb)` → page.js
    returns masked coords; `watchPosition`/`Permissions.query` agree.
@@ -41,12 +40,12 @@ Local apps ──HTTP 127.0.0.1──▶ locamask serve ──reads same state f
 
 ## Design choices (and why)
 
-- **Python stdlib only:** zero install friction on a school PC, no supply-
+- Python stdlib only: zero install friction on a school PC, no supply-
   chain risk, runs anywhere Python 3.10+ runs. Trade-off: no async framework.
-- **Extension injection, not a proxy:** a localhost MITM proxy would be
+- Extension injection, not a proxy: a localhost MITM proxy would be
   fragile with HTTPS pinning/certs; extension override is transparent,
   reversible, and honest about scope (JS-reported location).
-- **Files with 0600 + atomic replace:** surviving crashes, no world-readable
+- Files with 0600 + atomic replace: surviving crashes, no world-readable
   location history on shared machines.
-- **Localhost bind enforced in code** (`server.make_server` rejects anything
+- Localhost bind enforced in code (`server.make_server` rejects anything
   but `127.0.0.1`/`localhost`): privacy cannot be misconfigured away via CLI.

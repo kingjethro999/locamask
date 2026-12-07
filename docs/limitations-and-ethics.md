@@ -7,7 +7,7 @@ Sites estimate/collected location from several signals:
 | Signal | LocaMask masks it? |
 |---|---|
 | `navigator.geolocation` (GPS/Wi-Fi fix, needs permission) | ✅ extension override |
-| IP-address geolocation (ISP/city database) | ❌ needs a VPN/proxy — LocaMask has no server |
+| IP-address geolocation (ISP/city database) | ❌ needs a VPN/proxy. LocaMask has no server |
 | Timezone / language / locale | ❌ not changed (visible mismatch risk) |
 | Latency triangulation, account/historical data | ❌ out of scope |
 | Local apps asking LocaMask (`/location`) | ✅ localhost JSON server |
@@ -24,12 +24,12 @@ evade law, fake presence for work/exams, or violate a service's terms.
 
 ## Privacy benefits (the educational point)
 
-- **Data minimisation:** sites get a coarse, chosen position instead of a
-  precise live fix — the same reason browsers gate geolocation behind
+- Data minimisation: sites get a coarse, chosen position instead of a
+  precise live fix. The same reason browsers gate geolocation behind
   permission prompts and offer approximate location.
-- **Local-first:** no account, no server, no telemetry, `0600` files,
-  localhost-only API — your presets/history never leave the machine.
-- **Reversibility:** toggle off and the real fix passes through untouched;
+- Local-first: no account, no server, no telemetry, `0600` files,
+  localhost-only API. Your presets/history never leave the machine.
+- Reversibility: toggle off and the real fix passes through untouched;
   history makes every change auditable (`locamask history`).
 
 ## Legitimate uses
@@ -41,9 +41,9 @@ area a site may know about.
 ## Future work (natural next steps for a viva/extension)
 
 1. Optional **local proxy** mode (with user-installed CA) to strip/rewrite
-   headers — still cannot change IP geolocation without a remote exit node.
+   headers. Still cannot change IP geolocation without a remote exit node.
 2. **VPN exit node** deployment to also mask IP geolocation (server cost +
-   legal/ToS considerations — why this project deliberately omits it).
-3. Android **mock-location** provider + iOS cannot mock — platform limits.
+   legal/ToS considerations. Why this project deliberately omits it).
+3. Android **mock-location** provider + iOS cannot mock. Platform limits.
 4. Timezone/locale coherence presets derived from chosen coordinates.
 5. Content-filtered demo page showing "what sites see" before/after.

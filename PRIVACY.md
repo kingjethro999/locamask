@@ -15,10 +15,10 @@ real reported location.
 
 ## Where the data goes
 
-- **Nowhere external.** Your settings and profiles are stored only on your
+- Nowhere external. Your settings and profiles are stored only on your
   own device: in the browser extension's local storage, and (if you use the
   CLI) in LocaMask's state files in your user config/state directories.
-- **Optional local sync:** if you run `locamask serve`, the extension can
+- Optional local sync: if you run `locamask serve`, the extension can
   exchange those same settings with the CLI over `http://127.0.0.1:8765`
   on your own machine. That server only accepts connections from your own
   computer. No data is sent to the developer or to any third party.
@@ -28,14 +28,14 @@ real reported location.
 
 ## Permissions, in plain terms
 
-- **Storage:** save your toggle, coordinates, and profiles on this device.
-- **Access to your data on all websites:** the extension must run on pages
+- Storage: save your toggle, coordinates, and profiles on this device.
+- Access to your data on all websites: the extension must run on pages
   you visit so it can replace the location they read. It does not read page
   content for unrelated purposes.
-- **Scripting:** fallback used only on strict-CSP pages to install the same
+- Scripting: fallback used only on strict-CSP pages to install the same
   bundled override code. No remote code is ever downloaded or executed;
   all executable code ships inside the extension package.
-- **Localhost (127.0.0.1:8765):** optional sync with the LocaMask CLI
+- Localhost (127.0.0.1:8765): optional sync with the LocaMask CLI
   running on your own computer.
 
 ## Your controls

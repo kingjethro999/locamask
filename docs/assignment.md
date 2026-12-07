@@ -1,4 +1,4 @@
-# LocaMask — project write-up (assignment notes)
+# LocaMask. Project write-up (assignment notes)
 
 ## 1. Problem & objectives
 
@@ -6,10 +6,10 @@ Maps and websites can request a device's live location through the browser
 (`navigator.geolocation`). That permission is all-or-nothing: a student
 testing a geo-aware page, or a privacy-conscious user, cannot simply say
 "tell the site I am near my school gate instead". Teams hit a related
-problem in reverse — nobody should have to share a precise live fix when a
+problem in reverse. Nobody should have to share a precise live fix when a
 coarse, chosen area (8.84979°, 7.87825°) is enough for the task at hand.
 
-**Objective:** a local tool — no server, no account — that lets the device
+**Objective:** a local tool. No server, no account. That lets the device
 owner toggle the *reported* location between their real fix and chosen
 nearby coordinates (e.g. the school-gate and brother's-school examples in
 the brief, 8.95533°, 7.70401°), for websites and for local programs.
@@ -23,8 +23,8 @@ location) are understood and documented, not hidden.
 
 | Signal | How it works | Masked by LocaMask? |
 |---|---|---|
-| `navigator.geolocation` | Browser/OS GPS/Wi-Fi fix; permission-gated | **Yes** — extension override |
-| IP geolocation | ISP IP → city database lookup | No — needs a remote VPN/proxy exit |
+| `navigator.geolocation` | Browser/OS GPS/Wi-Fi fix; permission-gated | **Yes**. Extension override |
+| IP geolocation | ISP IP → city database lookup | No. Needs a remote VPN/proxy exit |
 | Timezone/locale | OS settings & headers | No (documented mismatch risk) |
 | Network timing / history | Latency, past visits, account data | No |
 
@@ -34,20 +34,20 @@ locally and transparently, and refuses to pretend to solve the rest.
 
 ## 3. Design choices
 
-- **Python CLI, standard library only.** Runs on the school PC without
+- Python CLI, standard library only. Runs on the school PC without
   downloads; no supply-chain risk. Commands mirror git-like verbs
   (`preset use`, `status`, `history`, `export/import`) so the tool is
   immediately familiar.
-- **Browser extension (Manifest V3), not a proxy.** `content.js` injects
+- Browser extension (Manifest V3), not a proxy. `content.js` injects
   `page.js` into the page world, where it replaces `navigator.geolocation`
   (get/watch/clear + permission state). A MITM proxy would fight HTTPS
   certificate pinning and break honest pass-through when the mask is off;
   the extension is reversible and auditable.
 - **Localhost JSON server (`127.0.0.1` only, enforced in code)** so local
   programs can read the same masked state as websites.
-- **Private storage:** profiles/state/history as atomic JSON files with
+- Private storage: profiles/state/history as atomic JSON files with
   `0600` permissions in the user's own config dirs; history capped at 500.
-- **Presets + "near horizons":** named places (built-ins from the brief)
+- Presets + "near horizons": named places (built-ins from the brief)
   plus uniform random points within N km (seedable for reproducible demos).
 
 ## 4. Implementation walkthrough (main flows)
@@ -71,33 +71,32 @@ Non-localhost binds are rejected in `server.make_server`.
 
 ## 5. Testing & results
 
-- **Python unit tests** (`python3 -m unittest discover -s tests`): coordinate
+- Python unit tests (`python3 -m unittest discover -s tests`): coordinate
   validation bounds (incl. NaN/∞), haversine/bearing/destination round-trips,
   version rollover (`0.0.9→0.1.0`, `0.99.9→1.0.0`), storage permissions,
   profiles/state/history, every CLI command, server routes + localhost guard,
   packaging/extension-manifest consistency. All passing.
-- **Browser-side tests:** a Node `vm` harness (`tests/js/page_override.test.js`)
+- Browser-side tests: a Node `vm` harness (`tests/js/page_override.test.js`)
   loads the real `extension/page.js` against a stub `navigator` and proves:
   masked get/watch when enabled, untouched pass-through when disabled,
   permission-query behaviour, and no-op without injected config.
-- **CI** runs the suite on Linux/Windows/macOS × Python 3.10/3.13 (it caught
+- CI runs the suite on Linux/Windows/macOS × Python 3.10/3.13 (it caught
   real Windows UTF-8/path bugs during development). CodeQL analyses Python
   and JavaScript.
-- **Live check:** the `demo/` page prints `navigator.geolocation` directly —
-  real fix with the mask off; the preset fix (e.g. 8.84979°, 7.87825°) with
+- Live check: the `demo/` page prints `navigator.geolocation` directly. Real fix with the mask off; the preset fix (e.g. 8.84979°, 7.87825°) with
   it on. Example CLI session in the README/`examples/demo.sh`.
 
 ## 6. Limitations, ethics & conclusion
 
 LocaMask masks *reported* location only. IP-based geolocation, timezone,
-and site-side cross-checks can still reveal the real area — using it to
+and site-side cross-checks can still reveal the real area. Using it to
 deceive others, evade lawful obligations, or fake presence would be misuse.
-Used as intended — testing geo features, classroom demonstration, and
-choosing what coarse area a site may know — it is a legitimate privacy and
+Used as intended. Testing geo features, classroom demonstration, and
+choosing what coarse area a site may know. It is a legitimate privacy and
 development tool: local-first, no telemetry, no server, fully reversible.
 
 **Future work:** coherence presets (timezone/locale derived from masked
 coords), an optional local proxy, Android mock-location support, and a
 VPN exit-node deployment to also address IP geolocation (with its cost and
-legal/terms considerations). The codebase is structured — CLI, core, server,
-extension — so each is an independent extension point.
+legal/terms considerations). The codebase is structured. CLI, core, server,
+extension. So each is an independent extension point.

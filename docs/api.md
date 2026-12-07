@@ -19,7 +19,7 @@ Binds `127.0.0.1` only. All responses `application/json`, `Cache-Control: no-sto
 }
 ```
 When the mask is off, `enabled`/`masked` are `false` and coordinates are the
-last set ones (or `null` before anything was set) — check `enabled` first.
+last set ones (or `null` before anything was set). Check `enabled` first.
 
 ### `GET /presets` → `{"presets": [ {name, latitude, longitude, note, builtin}, … ]}`
 ### `GET /history?limit=20` → `{"history": [ … newest first … ]}`

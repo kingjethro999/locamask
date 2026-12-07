@@ -5,7 +5,7 @@
 LocaMask runs locally: it stores profiles in your user config dir (0600),
 serves JSON on `127.0.0.1` only, and overrides browser geolocation via a
 local extension. It makes **no network calls and has no telemetry**.
-It does **not** hide IP-based geolocation — use a VPN/proxy for that.
+It does **not** hide IP-based geolocation. Use a VPN/proxy for that.
 
 ## Reporting a vulnerability
 

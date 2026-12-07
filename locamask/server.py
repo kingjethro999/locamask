@@ -4,6 +4,7 @@ import html, json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from .coords import validate_pair
 from .errors import ValidationError
 from . import profiles as profiles_mod
 from .state import StateStore
@@ -78,6 +79,29 @@ def make_handler(store: StateStore):
             self.end_headers(); self.wfile.write(body)
         def _html(self, code, text):
             self._bytes(code, text.encode(), "text/html; charset=utf-8")
+        def do_POST(self):
+            parsed = urlparse(self.path)
+            if parsed.path != "/location":
+                self._json(404, {"error": "not found", "routes": ["GET /location", "POST /location"]}); return
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0 or length > 4096: raise ValidationError("request body must be 1..4096 bytes of JSON")
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                lat, lon = validate_pair(payload.get("latitude"), payload.get("longitude"))
+                accuracy = float(payload.get("accuracy_m", 25))
+                if accuracy < 0: raise ValidationError("accuracy_m must be >= 0")
+                label = str(payload.get("profile_name") or "custom").strip()[:64] or "custom"
+                if payload.get("enabled"):
+                    state = store.activate_coordinates(lat, lon, label=label, accuracy_m=accuracy)
+                else:
+                    state = store.load()
+                    state.enabled = False; state.profile_name = label
+                    state.latitude = lat; state.longitude = lon; state.accuracy_m = accuracy
+                    store.save(state)
+                    store.record("deactivate", label, lat, lon, "toggled off via extension")
+                self._json(200, location_payload(state))
+            except Exception as exc:
+                self._json(400, {"error": str(exc)})
         def do_GET(self):
             parsed = urlparse(self.path)
             try:

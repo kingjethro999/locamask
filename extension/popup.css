@@ -20,12 +20,20 @@
 
 body {
   margin: 0;
+  padding: 8px;               /* inset for the rounded shell (see main) */
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--bg);
+  background: #050d18;        /* darker backdrop behind the rounded shell */
   color: var(--text);
 }
 
-main { width: 320px; padding: 18px 18px 16px; }
+main {
+  width: 304px;               /* 304 + 2x8px body padding = 320px popup */
+  padding: 18px 18px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 18px;        /* Chrome owns the outer popup window corners;
+                                 the UI shell itself is fully rounded */
+}
 
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand img { border-radius: 10px; display: block; }

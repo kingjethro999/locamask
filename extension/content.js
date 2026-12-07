@@ -86,10 +86,49 @@
     });
   }
 
+  // Live config element: page.js re-reads this on every geolocation call,
+  // so CLI/popup toggles apply to already-open tabs WITHOUT reload.
+  function upsertConfigEl(cfg) {
+    try {
+      var el = document.getElementById("__locamask_config__");
+      if (!el) {
+        el = document.createElement("script");
+        el.type = "application/json";
+        el.id = "__locamask_config__";
+        (document.head || document.documentElement).appendChild(el);
+      }
+      el.textContent = JSON.stringify(cfg);
+    } catch (e) { /* page.js falls back to its load-time config */ }
+  }
+
+  function resolveAndApply(stored) {
+    return fetchCliConfig(700).then(function (cliCfg) {
+      var cfg = cliCfg || stored;
+      upsertConfigEl(cfg);
+      return cfg;
+    });
+  }
+
   chrome.storage.local.get(DEFAULTS, function (stored) {
     if (chrome.runtime.lastError) return;
     fetchCliConfig(700).then(function (cliCfg) {
-      inject(cliCfg || stored);
+      var cfg = cliCfg || stored;
+      upsertConfigEl(cfg);
+      inject(cfg);
+      // Popup toggles/saves -> update live tabs immediately.
+      chrome.storage.onChanged.addListener(function (changes, area) {
+        if (area !== "local") return;
+        var keys = ["enabled", "latitude", "longitude", "accuracy_m", "profile_name"];
+        var relevant = Object.keys(changes).some(function (k) { return keys.indexOf(k) >= 0; });
+        if (!relevant) return;
+        chrome.storage.local.get(DEFAULTS, function (s2) {
+          if (!chrome.runtime.lastError) resolveAndApply(s2);
+        });
+      });
+      // CLI toggles while `locamask serve` runs -> pick up within ~2s.
+      setInterval(function () {
+        fetchCliConfig(700).then(function (cli2) { if (cli2) upsertConfigEl(cli2); });
+      }, 2000);
     });
   });
 })();

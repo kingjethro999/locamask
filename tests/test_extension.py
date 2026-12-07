@@ -133,3 +133,13 @@ class TestStandaloneProfiles(unittest.TestCase):
         self.assertIn('id="saveProfile"', html); self.assertIn('id="deleteProfile"', html)
         self.assertIn('id="newProfileName"', html)
         self.assertNotIn("Reload tabs", js)
+
+class TestFirefoxAmoCompliance(unittest.TestCase):
+    def test_firefox_manifest_has_stable_id_and_data_declaration(self):
+        m = json.loads((EXT/"manifest.firefox.json").read_text(encoding="utf-8"))
+        gecko = m["browser_specific_settings"]["gecko"]
+        self.assertIn("@", gecko["id"])
+        self.assertEqual(gecko["data_collection_permissions"]["required"], ["locationInfo"])
+    def test_popup_uses_no_inner_html(self):
+        js = (EXT/"popup.js").read_text(encoding="utf-8")
+        self.assertNotIn("innerHTML", js)

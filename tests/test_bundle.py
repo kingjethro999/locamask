@@ -18,3 +18,9 @@ class TestBundleExtension(unittest.TestCase):
                     self.assertEqual(z.namelist().count("manifest.json"), 1)
                     self.assertNotIn("manifest.firefox.json", z.namelist())
                     self.assertIn("page.js", z.namelist()); self.assertIn("popup.html", z.namelist())
+
+class TestReleaseWorkflowAssets(unittest.TestCase):
+    def test_release_workflow_bundles_extensions(self):
+        wf = (ROOT/".github"/"workflows"/"release.yml").read_text(encoding="utf-8")
+        self.assertIn("bundle-extension.py all", wf)
+        self.assertIn("dist-extension/*.zip", wf)

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "project": {
+    "name": "locamask",
+    "productType": "browser extension (location masking)",
+    "stack": [
+      "html-css-js-manifest-v3"
+    ]
+  },
+  "sources": {
+    "tokens": [],
+    "components": [],
+    "assets": [],
+    "instructions": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ]
+  },
+  "design": {
+    "colorMode": "dark",
+    "colors": {
+      "bg": "#0A1930",
+      "panel": "#10263F",
+      "input": "#0D2138",
+      "border": "#22425F",
+      "gold": "#E3B341",
+      "blue": "#3D7BDB",
+      "text": "#EDF3FA",
+      "muted": "#9DB4CC",
+      "error": "#FF9B9B"
+    },
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "compact"
+  },
+  "components": {
+    "installed": [],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": [
+      "gradients",
+      "glass effects",
+      "hosted generate (aiGenerationEnabled=false)"
+    ]
+  },
+  "decisions": [
+    {
+      "choice": "Blue-and-gold extension popup: deep navy surface, gold primary action/logo, blue secondary sync action, label-above-input groups with helper text, instant press feedback, reduced-motion support",
+      "source": "21st search: Shadcn Studio Form layout (@clevision/components/shadcn-studio-form-layout-02, preview inspected) for structure; user brief for blue/gold; Apple-style press feedback. AI generation disabled, built locally.",
+      "icon": "Lucide map-pin (ISC License), recoloured gold on navy"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "project.instructions",
+      "source": "AGENTS.md"
+    },
+    {
+      "fact": "project.instructions",
+      "source": "CLAUDE.md"
+    }
+  ],
+  "generatedAt": "2026-12-07T00:21:51.116Z"
+}

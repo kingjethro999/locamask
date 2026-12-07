@@ -60,8 +60,10 @@ enable **Developer mode**, **Load unpacked**, select the folder printed by
 Chrome's `service_worker` — then **reload the map tab**. Temporary add-ons are removed when
 Firefox restarts — reload it each launch, then reload your tabs.
 
-In the extension popup you can toggle the mask, type coordinates, or pick a
-preset; the page-world override then makes `navigator.geolocation` return
+In the extension popup you can toggle the mask, type coordinates, pick a
+preset, or save your own named profiles (create/apply/delete, stored in the
+browser profile — the popup works fully standalone, CLI sync is optional);
+the page-world override then makes `navigator.geolocation` return
 your masked position (with a small random accuracy jitter). Reload the tab
 after changing settings. To verify: open a maps site or
 `https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API` demo page,

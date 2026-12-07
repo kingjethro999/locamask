@@ -8,13 +8,13 @@ class TestBundleExtension(unittest.TestCase):
                                capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 0, r.stderr)
             version = (ROOT/"VERSION").read_text(encoding="utf-8").strip()
-            chrome = zipfile.ZipFile(Path(d)/"locamask-chrome.zip")
-            firefox = zipfile.ZipFile(Path(d)/"locamask-firefox.zip")
-            cm = json.loads(chrome.read("manifest.json")); fm = json.loads(firefox.read("manifest.json"))
-            self.assertEqual(cm["background"], {"service_worker": "background.js"})
-            self.assertEqual(fm["background"], {"scripts": ["background.js"]})
-            self.assertEqual(cm["version"], version); self.assertEqual(fm["version"], version)
-            for z in (chrome, firefox):
-                self.assertEqual(z.namelist().count("manifest.json"), 1)
-                self.assertNotIn("manifest.firefox.json", z.namelist())
-                self.assertIn("page.js", z.namelist()); self.assertIn("popup.html", z.namelist())
+            with zipfile.ZipFile(Path(d)/"locamask-chrome.zip") as chrome, \
+                 zipfile.ZipFile(Path(d)/"locamask-firefox.zip") as firefox:
+                cm = json.loads(chrome.read("manifest.json")); fm = json.loads(firefox.read("manifest.json"))
+                self.assertEqual(cm["background"], {"service_worker": "background.js"})
+                self.assertEqual(fm["background"], {"scripts": ["background.js"]})
+                self.assertEqual(cm["version"], version); self.assertEqual(fm["version"], version)
+                for z in (chrome, firefox):
+                    self.assertEqual(z.namelist().count("manifest.json"), 1)
+                    self.assertNotIn("manifest.firefox.json", z.namelist())
+                    self.assertIn("page.js", z.namelist()); self.assertIn("popup.html", z.namelist())

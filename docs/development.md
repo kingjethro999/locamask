@@ -43,3 +43,21 @@ make check           # tests + compileall + version check (needs `make`)
   Overrides: `LOCAMASK_VENV`, `LOCAMASK_BIN_DIR`.
 - `.\install.ps1` (Windows): same flow under `%LOCALAPPDATA%` with a
   `locamask.cmd` shim added to the user PATH; `-Uninstall [-Purge]` to undo.
+
+## Publishing to PyPI (manual only — deliberately no automation)
+
+PyPI publishing is **never automated** in this repo: there is no publish
+workflow, and Dependabot only opens PRs (nothing auto-merges). A human runs
+one local command:
+
+1. On pypi.org, revoke any token that was ever shared in chat, email, or a
+   screenshot — treat it as compromised. Create a fresh token scoped to the
+   `locamask` project.
+2. `cp .env.example .env` and paste the fresh token into `.env`
+   (gitignored — never commit it; `.env.example` contains only a placeholder).
+3. `./scripts/publish-pypi.sh --dry-run` to build + verify, then
+   `./scripts/publish-pypi.sh` to upload. It refuses to run on a dirty
+   working tree (`--allow-dirty` overrides) and never prints the token.
+
+GitHub releases (tag-driven, this repo's own workflow) stay as-is — they
+publish GitHub artifacts only, never to PyPI/npm.

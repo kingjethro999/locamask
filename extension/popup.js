@@ -52,10 +52,25 @@ function normalizeProfiles(raw) {
   return out;
 }
 var currentPreset = "";
-var CHECK_SVG = '<svg class="preset-check" viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function makeCheckIcon() {
+  var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "preset-check");
+  svg.setAttribute("viewBox", "0 0 12 12");
+  svg.setAttribute("width", "14"); svg.setAttribute("height", "14");
+  svg.setAttribute("aria-hidden", "true");
+  var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M2 6.5 4.8 9 10 3");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "1.8");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(path);
+  return svg;
+}
 
 function renderPresetOptions() {
-  els.presetList.innerHTML = "";
+  els.presetList.textContent = "";
   allPresetOptions().forEach(function (p) {
     var li = document.createElement("li");
     li.setAttribute("role", "presentation");
@@ -63,10 +78,13 @@ function renderPresetOptions() {
     b.type = "button"; b.className = "preset-option"; b.setAttribute("role", "option");
     b.dataset.value = p.name;
     b.setAttribute("aria-selected", p.name === currentPreset ? "true" : "false");
-    b.innerHTML = '<span class="preset-name"></span><span class="preset-meta"></span>' + CHECK_SVG;
-    b.querySelector(".preset-name").textContent = p.name;
-    b.querySelector(".preset-meta").textContent =
-      typeof p.latitude === "number" ? "(" + p.latitude.toFixed(5) + ", " + p.longitude.toFixed(5) + ")" : "custom";
+    var nameSpan = document.createElement("span");
+    nameSpan.className = "preset-name"; nameSpan.textContent = p.name;
+    var metaSpan = document.createElement("span");
+    metaSpan.className = "preset-meta";
+    metaSpan.textContent = typeof p.latitude === "number"
+      ? "(" + p.latitude.toFixed(5) + ", " + p.longitude.toFixed(5) + ")" : "custom";
+    b.appendChild(nameSpan); b.appendChild(metaSpan); b.appendChild(makeCheckIcon());
     b.addEventListener("click", function () {
       setPreset(p.name, true);
       closePresetList(); els.presetButton.focus();

@@ -137,3 +137,26 @@ All other files are identical between the two zips; neither contains the
 other browser's manifest file. Load the Chrome zip unpacked in
 `chrome://extensions`, or use the Firefox zip via **Load Temporary Add-on**
 (or sign it for permanent AMO/self-distribution installs).
+
+## Submission notes (for AMO reviewers)
+
+- **No remote code:** every executable file ships in the package
+  (`page.js`, `content.js`, `background.js`, `popup.js`). The only network
+  fetch is to the user's *own* machine (`http://127.0.0.1:8765/location`,
+  the optional LocaMask CLI) and it returns JSON configuration only
+  (coordinates/enabled/profile) — never executable code, which is never
+  downloaded or evaluated.
+- **Data:** user-entered coordinates/profiles are stored locally
+  (`chrome.storage`). With the CLI sync server running they are also sent
+  to the user's own localhost server (write-through on Save/toggle) and
+  read back on page load. Nothing is sent to the developer or any third
+  party; there are no accounts, analytics, or ads. The Firefox manifest
+  declares this as required `locationInfo` data collection.
+- **Permissions:** `storage` (settings/profiles), `scripting` (strict-CSP
+  fallback injection of the bundled `page.js` into the MAIN world),
+  host permissions (the override must run on pages the user visits, plus
+  loopback for CLI sync).
+- **To test:** load the Firefox zip as a temporary add-on, open any page,
+  run `navigator.geolocation.getCurrentPosition(console.log)` in DevTools
+  with the mask ON (popup) — it returns the popup coordinates. The CLI is
+  optional; without it the popup alone fully exercises the extension.

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LocaMask",
-  "version": "0.24.9",
+  "version": "0.25.0",
   "description": "Mask the location websites see: override navigator.geolocation with your chosen coordinates. Educational tool — does not affect IP-based geolocation.",
   "permissions": [
     "storage",
@@ -44,5 +44,15 @@
   "icons": {
     "48": "assets/icon48.png",
     "128": "assets/icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "locamask@kingjethro999.github.io",
+      "data_collection_permissions": {
+        "required": [
+          "locationInfo"
+        ]
+      }
+    }
   }
 }

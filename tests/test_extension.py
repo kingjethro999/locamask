@@ -123,3 +123,13 @@ class TestLiveSync(unittest.TestCase):
         self.assertIn('method: "POST"', js)
         self.assertIn('addEventListener("change"', js)
         self.assertIn("persistFromFields", js)
+
+class TestStandaloneProfiles(unittest.TestCase):
+    def test_profile_store_and_controls(self):
+        js = (EXT/"popup.js").read_text(encoding="utf-8")
+        html = (EXT/"popup.html").read_text(encoding="utf-8")
+        self.assertIn("locamask_profiles_v1", js)
+        self.assertIn("userProfiles", js)
+        self.assertIn('id="saveProfile"', html); self.assertIn('id="deleteProfile"', html)
+        self.assertIn('id="newProfileName"', html)
+        self.assertNotIn("Reload tabs", js)

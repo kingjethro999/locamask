@@ -92,21 +92,48 @@ function load() {
   });
 }
 
-els.save.addEventListener("click", function () {
+function persistFromFields() {
   var lat = parseFloat(els.latitude.value);
   var lon = parseFloat(els.longitude.value);
   var acc = parseFloat(els.accuracy.value);
-  if (!isFinite(lat) || lat < -90 || lat > 90) return showError("Latitude must be between -90 and 90.");
-  if (!isFinite(lon) || lon < -180 || lon > 180) return showError("Longitude must be between -180 and 180.");
-  if (!isFinite(acc) || acc < 0) return showError("Accuracy must be 0 or more.");
+  if (!isFinite(lat) || lat < -90 || lat > 90) { showError("Latitude must be between -90 and 90."); return false; }
+  if (!isFinite(lon) || lon < -180 || lon > 180) { showError("Longitude must be between -180 and 180."); return false; }
+  if (!isFinite(acc) || acc < 0) { showError("Accuracy must be 0 or more."); return false; }
   showError("");
-  chrome.storage.local.set({
+  var payload = {
     enabled: els.enabled.checked,
     latitude: lat, longitude: lon, accuracy_m: acc,
     profile_name: currentPreset || "custom"
-  }, function () {
-    els.status.textContent = (els.enabled.checked ? "Saved — mask ON at " : "Saved — mask OFF. ") + lat + ", " + lon + ". Reload tabs.";
+  };
+  chrome.storage.local.set(payload, function () {
+    els.status.textContent = (payload.enabled ? "Saved — mask ON at " : "Saved — mask OFF. ") + lat + ", " + lon + ". Reload tabs.";
+    // Write-through: keep the CLI state in step when the sync server runs,
+    // so `locamask status` and the browser never disagree. Offline is fine:
+    // popup storage (above) is the fallback the content script uses then.
+    try {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 1200);
+      fetch("http://127.0.0.1:8765/location", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload), signal: ctrl.signal, cache: "no-store"
+      }).then(function (r) {
+        clearTimeout(timer);
+        if (r.ok) els.status.textContent += " CLI synced.";
+      }).catch(function () {
+        clearTimeout(timer);
+        els.status.textContent += " CLI offline (run `locamask serve` to sync).";
+      });
+    } catch (e) { /* storage save above already succeeded */ }
   });
+  return true;
+}
+
+els.save.addEventListener("click", persistFromFields);
+
+// The switch applies immediately: toggling it persists + syncs without
+// needing the Save button first (reverts if the fields are invalid).
+els.enabled.addEventListener("change", function () {
+  if (!persistFromFields()) els.enabled.checked = !els.enabled.checked;
 });
 
 els.sync.addEventListener("click", function () {

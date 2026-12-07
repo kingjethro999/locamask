@@ -22,7 +22,10 @@
     <div class="toggle-panel">
       <label class="toggle-row">
         <span>Mask location</span>
-        <input id="enabled" type="checkbox">
+        <span class="switch">
+          <input id="enabled" class="switch-input" type="checkbox">
+          <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+        </span>
       </label>
     </div>
 
@@ -33,12 +36,12 @@
     </label>
 
     <div class="coords-row">
-      <label>Latitude <input id="latitude" type="number" step="any" min="-90" max="90"></label>
-      <label>Longitude <input id="longitude" type="number" step="any" min="-180" max="180"></label>
+      <label>Latitude <span class="field-stepper"><input id="latitude" type="number" step="any" min="-90" max="90"><span class="stepper-btns"><button type="button" class="step-btn" data-target="latitude" data-step="0.0001" data-min="-90" data-max="90" data-decimals="5" aria-label="Increase latitude"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="step-btn" data-target="latitude" data-step="-0.0001" data-min="-90" data-max="90" data-decimals="5" aria-label="Decrease latitude"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></label>
+      <label>Longitude <span class="field-stepper"><input id="longitude" type="number" step="any" min="-180" max="180"><span class="stepper-btns"><button type="button" class="step-btn" data-target="longitude" data-step="0.0001" data-min="-180" data-max="180" data-decimals="5" aria-label="Increase longitude"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="step-btn" data-target="longitude" data-step="-0.0001" data-min="-180" data-max="180" data-decimals="5" aria-label="Decrease longitude"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></label>
     </div>
     <p class="field-hint">Latitude -90 to 90. Longitude -180 to 180.</p>
 
-    <label>Accuracy (metres) <input id="accuracy" type="number" step="any" min="0"></label>
+    <label>Accuracy (metres) <span class="field-stepper"><input id="accuracy" type="number" step="any" min="0" max="100000"><span class="stepper-btns"><button type="button" class="step-btn" data-target="accuracy" data-step="1" data-min="0" data-max="100000" data-decimals="0" aria-label="Increase accuracy"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="step-btn" data-target="accuracy" data-step="-1" data-min="0" data-max="100000" data-decimals="0" aria-label="Decrease accuracy"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></span></label>
 
     <p id="error" role="alert"></p>
     <p id="status"></p>

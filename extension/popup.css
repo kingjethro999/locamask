@@ -64,9 +64,44 @@ h2 {
   font-size: 14px; font-weight: 600; color: var(--text);
   margin: 8px 0; cursor: pointer;
 }
-.toggle-row input {
-  width: 20px; height: 20px; margin: 0; accent-color: var(--gold); cursor: pointer;
+/* Custom switch: the real checkbox stays keyboard-focusable but invisible;
+   the track/knob are ours. Checked = gold track, navy knob slid right. */
+.switch { position: relative; display: inline-flex; flex: none; }
+.switch-input { position: absolute; inset: 0; width: 44px; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
+.switch-track {
+  width: 44px; height: 24px; border-radius: 999px; pointer-events: none;
+  background: var(--input-bg); border: 1px solid var(--border);
+  display: inline-flex; align-items: center; padding: 3px;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
 }
+.switch-knob {
+  width: 16px; height: 16px; border-radius: 50%; background: #8fa6bd;
+  transition: transform 180ms ease-out, background-color 180ms ease-out;
+}
+.switch-input:checked + .switch-track { background: var(--gold); border-color: var(--gold); }
+.switch-input:checked + .switch-track .switch-knob { transform: translateX(20px); background: var(--gold-ink); }
+.switch-input:focus-visible + .switch-track { outline: 2px solid var(--blue-light); outline-offset: 2px; }
+
+/* Custom stepper buttons (native number spinners hidden below). */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.field-stepper { position: relative; display: block; margin-top: 6px; }
+.field-stepper input { margin-top: 0; padding-right: 38px; }
+.stepper-btns {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.step-btn {
+  width: 26px; height: 17px; margin: 0; padding: 0;
+  display: grid; place-items: center;
+  background: var(--panel); color: var(--gold);
+  border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+  transition: transform 100ms ease-out, background-color 120ms ease-out, color 120ms ease-out;
+}
+.step-btn:hover { background: #1b3a5c; }
+.step-btn:active { transform: scale(0.92); background: var(--gold); color: var(--gold-ink); }
+.step-btn:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 1px; }
 
 label { display: block; font-size: 13px; font-weight: 600; color: #c7d6e8; margin: 12px 0 0; }
 
@@ -104,5 +139,6 @@ code { color: var(--blue-light); }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .switch-knob { transition: none; }
   button:active, button.secondary:active { transform: none; }
 }

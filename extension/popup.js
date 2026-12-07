@@ -96,4 +96,36 @@ els.sync.addEventListener("click", function () {
     });
 });
 
+
+// Custom stepper buttons: instant press feedback, hold-to-repeat after 380ms.
+function stepFieldValue(btn) {
+  var el = document.getElementById(btn.dataset.target);
+  if (!el) return;
+  var step = parseFloat(btn.dataset.step), min = parseFloat(btn.dataset.min),
+      max = parseFloat(btn.dataset.max), dec = parseInt(btn.dataset.decimals || "0", 10);
+  var v = parseFloat(el.value);
+  if (!isFinite(v)) v = 0;
+  v = Math.min(max, Math.max(min, +(v + step).toFixed(dec + 2)));
+  el.value = v.toFixed(dec);
+}
+document.querySelectorAll(".step-btn").forEach(function (btn) {
+  var holdTimer = null, repeatTimer = null, pointerUsed = false;
+  function stop() {
+    if (holdTimer) clearTimeout(holdTimer);
+    if (repeatTimer) clearInterval(repeatTimer);
+    holdTimer = repeatTimer = null;
+  }
+  btn.addEventListener("pointerdown", function () {
+    pointerUsed = true; stepFieldValue(btn);
+    holdTimer = setTimeout(function () { repeatTimer = setInterval(function () { stepFieldValue(btn); }, 80); }, 380);
+  });
+  btn.addEventListener("pointerup", stop);
+  btn.addEventListener("pointerleave", stop);
+  btn.addEventListener("pointercancel", stop);
+  btn.addEventListener("click", function () {
+    if (pointerUsed) { pointerUsed = false; return; }  // keyboard activation
+    stepFieldValue(btn);
+  });
+});
+
 load();

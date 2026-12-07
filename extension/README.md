@@ -96,3 +96,22 @@ content in Chromium) and falls back to popup storage.
 - **Logo:** `assets/logo.svg` (source) rendered to `icon48.png` /
   `icon128.png`. Pin geometry is based on Lucide's `map-pin` icon
   (ISC License, https://lucide.dev), recoloured gold on navy.
+
+## Standalone profiles (no CLI needed)
+
+The popup is fully functional on its own — the CLI is an optional sync
+source, not a requirement:
+
+- Type coordinates (or use the steppers), name it under **New profile name**,
+  and press **Save profile**. Profiles persist in `chrome.storage.local`
+  (`locamask_profiles_v1`) on this browser profile and appear in the Preset
+  dropdown below the built-ins.
+- Selecting a profile applies its coordinates immediately (and writes
+  through to the CLI when `locamask serve` is running).
+- **Delete this profile** appears while one of your own profiles is selected;
+  built-in presets (school-gate, brothers-school, abuja, lagos) can't be
+  deleted or overwritten.
+- The Mask switch, Save, and profile operations all follow the same rule:
+  extension storage is the fallback truth, the CLI (when reachable) is the
+  shared truth across tabs/contexts. Without the CLI, everything still works
+  per-browser-profile; profiles just don't roam to other machines.

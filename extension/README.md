@@ -76,6 +76,9 @@ content in Chromium) and falls back to popup storage.
 
 ## Branding
 
+- **Shape:** the popup body is a rounded shell (18px radius, inset on a
+  darker `#050D18` backdrop). Browsers own the popup *window's* outer
+  corners, so the rounding lives on the UI shell inside it.
 - **Palette:** deep navy `#0A1930` surface, gold `#E3B341` primary accent
   (Save button, logo, focus rings, status), blue `#3D7BDB` secondary
   (Sync button, links). Solid colours only — no gradients. System font

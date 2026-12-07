@@ -7,13 +7,13 @@
 
 ![LocaMask extension popup](docs/assets/popup.png)
 
-**Locally toggle and mask the location your browser and apps report** — a
+**Locally toggle and mask the location your browser and apps report**. A
 Python CLI plus a browser extension, built as an educational cyber-security
 project. Point maps and websites at nearby coordinates (your school gate,
 a friend's school, anywhere) instead of your live GPS fix, with one command.
 
 > ⚠️ **Honest limitation (read this first):** LocaMask masks *reported*
-> location — `navigator.geolocation` in the browser and the JSON served to
+> location. `navigator.geolocation` in the browser and the JSON served to
 > your local apps. It does **not** mask **IP-based geolocation**: websites
 > can still estimate your city from your IP address. For that you need a
 > VPN/proxy. LocaMask has no VPN server and makes no network calls itself.
@@ -32,7 +32,7 @@ pip install -e .               # optional: provides the `locamask` command
 python3 -m locamask --help
 ```
 
-Requires Python 3.10+. Standard library only — nothing to download.
+Requires Python 3.10+. Standard library only. Nothing to download.
 
 ## Quickstart
 
@@ -46,8 +46,8 @@ locamask random --near 8.85467,7.91479 --within-km 5 --activate   # "near horizo
 locamask history
 ```
 
-Built-in presets: `school-gate` (8.84979°, 7.87825°), `brothers-school`
-(8.95533°, 7.70401°) — the example coordinates from the project brief — plus
+Built-in presets: `school-gate` (8.84979°, 7.87825°) and `brothers-school`
+(8.95533°, 7.70401°), the example coordinates from the project brief, plus
 generic `abuja` and `lagos` demos. Add your own with
 `locamask preset add NAME LAT LON`.
 
@@ -63,21 +63,21 @@ Manual install (Chrome/Chromium/Edge/Brave): open `chrome://extensions`,
 enable **Developer mode**, **Load unpacked**, select the folder printed by
 `locamask extension-path`. Firefox: `about:debugging` → **This Firefox** →
 **Load Temporary Add-on** → choose `extension/manifest.firefox.json`
-(file filter: All Files) — Firefox needs `background.scripts`, unlike
-Chrome's `service_worker` — then **reload the map tab**. Temporary add-ons are removed when
-Firefox restarts — reload it each launch, then reload your tabs.
+(file filter: All Files). Firefox needs `background.scripts`, unlike
+Chrome's `service_worker`. Then **reload the map tab**. Temporary add-ons are removed when
+Firefox restarts. Reload it each launch, then reload your tabs.
 
 In the extension popup you can toggle the mask, type coordinates, pick a
 preset, or save your own named profiles (create/apply/delete, stored in the
-browser profile — the popup works fully standalone, CLI sync is optional);
+browser profile. The popup works fully standalone, CLI sync is optional);
 the page-world override then makes `navigator.geolocation` return
 your masked position (with a small random accuracy jitter). Reload the tab
 after changing settings. To verify: open a maps site or
 `https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API` demo page,
 or DevTools console: `navigator.geolocation.getCurrentPosition(console.log)`.
 
-**Syncing CLI → extension (important):** the CLI state and the popup's stored
-settings are separate — `locamask set …` alone does not change the browser.
+Syncing CLI to extension (important): the CLI state and the popup's stored
+settings are separate. `locamask set …` alone does not change the browser.
 Either set coordinates in the popup (the Mask switch applies immediately;
 Save also writes through to the CLI when the server is reachable), **or** run
 the localhost server and let the extension sync from it automatically:
@@ -85,11 +85,11 @@ the localhost server and let the extension sync from it automatically:
 then reload the tab once. After that, changes apply live without reloads:
 the content script polls the CLI every 2s and the page override re-reads its
 config on every geolocation call, so `locamask off` (or the popup switch)
-turns masking off in already-open tabs within seconds — provided
+turns masking off in already-open tabs within seconds. Provided
 `locamask serve` keeps running. With the server down, the popup's stored
 settings govern the browser instead. The popup's **Sync from CLI** button
 pulls + saves the CLI state on demand. Note: some map sites (e.g. OpenFreeMap demos) don't
-centre on `navigator.geolocation` at all — verify with the DevTools console
+centre on `navigator.geolocation` at all. Verify with the DevTools console
 snippet above: if it prints your set coordinates, the mask works even if the
 map itself doesn't move.
 
@@ -101,7 +101,7 @@ curl http://127.0.0.1:8765/health
 curl http://127.0.0.1:8765/presets
 ```
 
-Binds to `127.0.0.1` only — LocaMask refuses `--host 0.0.0.0`.
+Binds to `127.0.0.1` only. LocaMask refuses `--host 0.0.0.0`.
 
 ## Commands
 
@@ -134,7 +134,7 @@ python3 -m unittest discover -s tests -v
 
 Versioning & commit policy (one logical change per commit, hook bumps
 `0.0.9 -> 0.1.0`, `0.99.9 -> 1.0.0`) are documented in `CLAUDE.md`.
-See `docs/` for architecture, usage, and limitations. MIT licensed — see
+See `docs/` for architecture, usage, and limitations. MIT licensed. See
 `LICENSE`. Security reports: `SECURITY.md`. Made for learning: use it
 responsibly and only where masking your own reported location is lawful.
 
@@ -146,7 +146,7 @@ distance from the school-gate preset:
 
 1. Without the extension: your real reported position.
 2. Load the extension, enable the mask at e.g. `brothers-school`, reload:
-   the demo now shows 8.95533°, 7.70401° at ±accuracy — proof the mask works.
+   the demo now shows 8.95533°, 7.70401° at ±accuracy. Proof the mask works.
 3. Toggle the extension off + reload: back to the real fix.
 
 `locamask serve` also prints current CLI state at `http://127.0.0.1:8765/`.
@@ -154,7 +154,7 @@ distance from the school-gate preset:
 ## FAQ
 
 **Will this hide my location from a website that checks my IP?**
-No — only reported (GPS/browser) location. IP geolocation needs a VPN/proxy
+No. Only reported (GPS/browser) location. IP geolocation needs a VPN/proxy
 (see the limitation box at the top and `docs/limitations-and-ethics.md`).
 
 **Do I need to install anything?**

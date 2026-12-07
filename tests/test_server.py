@@ -62,3 +62,24 @@ class TestServerCors(unittest.TestCase):
                 self.assertIn("OPTIONS", pre.headers.get("Access-Control-Allow-Methods"))
             finally:
                 srv.shutdown(); srv.server_close()
+
+class TestServerPostLocation(unittest.TestCase):
+    def test_post_enables_then_disables_and_validates(self):
+        import json as _json, threading as _t, urllib.request as _u, urllib.error as _e
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d); store = StateStore(base/"s.json", base/"h.json")
+            srv = make_server("127.0.0.1", 0, store); port = srv.server_address[1]
+            t = _t.Thread(target=srv.serve_forever, daemon=True); t.start()
+            url = f"http://127.0.0.1:{port}/location"
+            def post(obj):
+                req = _u.Request(url, data=_json.dumps(obj).encode(), headers={"Content-Type": "application/json"}, method="POST")
+                return _json.load(_u.urlopen(req, timeout=5))
+            try:
+                out = post({"enabled": True, "latitude": 6.41169, "longitude": 5.62922, "accuracy_m": 25, "profile_name": "custom"})
+                self.assertTrue(out["enabled"]); self.assertEqual(out["latitude"], 6.41169)
+                out = post({"enabled": False, "latitude": 6.41169, "longitude": 5.62922})
+                self.assertFalse(out["enabled"]); self.assertFalse(store.load().enabled)
+                with self.assertRaises(_e.HTTPError):
+                    post({"enabled": True, "latitude": 999, "longitude": 0})
+            finally:
+                srv.shutdown(); srv.server_close()

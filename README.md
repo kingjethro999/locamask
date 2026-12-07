@@ -69,11 +69,17 @@ or DevTools console: `navigator.geolocation.getCurrentPosition(console.log)`.
 
 **Syncing CLI → extension (important):** the CLI state and the popup's stored
 settings are separate — `locamask set …` alone does not change the browser.
-Either set coordinates in the popup (and Save), **or** run the localhost
-server and let the extension sync from it automatically on each page load:
+Either set coordinates in the popup (the Mask switch applies immediately;
+Save also writes through to the CLI when the server is reachable), **or** run
+the localhost server and let the extension sync from it automatically:
 `locamask serve` in one terminal (or the one-shot `locamask browser --serve`),
-then reload the tab. The popup's **Sync from CLI** button pulls + saves the
-CLI state on demand. Note: some map sites (e.g. OpenFreeMap demos) don't
+then reload the tab once. After that, changes apply live without reloads:
+the content script polls the CLI every 2s and the page override re-reads its
+config on every geolocation call, so `locamask off` (or the popup switch)
+turns masking off in already-open tabs within seconds — provided
+`locamask serve` keeps running. With the server down, the popup's stored
+settings govern the browser instead. The popup's **Sync from CLI** button
+pulls + saves the CLI state on demand. Note: some map sites (e.g. OpenFreeMap demos) don't
 centre on `navigator.geolocation` at all — verify with the DevTools console
 snippet above: if it prints your set coordinates, the mask works even if the
 map itself doesn't move.

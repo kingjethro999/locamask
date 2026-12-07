@@ -1,8 +1,11 @@
 name: Publish to PyPI
 
 on:
-  release:
-    types: [published]
+  # Tag pushes (not release:published — releases created by GITHUB_TOKEN in
+  # release.yml don't trigger other workflows)
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read

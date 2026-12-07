@@ -78,6 +78,12 @@ Config itself is resolved by the background: it fetches
 (loopback fetch from an HTTPS page's content script is blocked as mixed
 content in Chromium) and falls back to popup storage.
 
+## Privacy
+
+See [`../PRIVACY.md`](../PRIVACY.md): no data leaves the device except the
+coordinates websites read via geolocation, and optional sync to the user's
+own localhost CLI server. No accounts, analytics, or third-party sharing.
+
 ## Branding
 
 - **Shape:** the popup body is a rounded shell (18px radius, inset on a

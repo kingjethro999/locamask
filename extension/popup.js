@@ -35,6 +35,12 @@ function load() {
     els.latitude.value = cfg.latitude;
     els.longitude.value = cfg.longitude;
     els.accuracy.value = cfg.accuracy_m;
+    var known = PRESETS.some(function (x) { return x.name === cfg.profile_name; });
+    if (!known && cfg.profile_name) {
+      var opt = document.createElement("option");
+      opt.value = cfg.profile_name; opt.textContent = cfg.profile_name;
+      els.preset.appendChild(opt);
+    }
     els.preset.value = cfg.profile_name || "";
     els.status.textContent = cfg.enabled ? "Mask ON — reload tabs to apply." : "Mask OFF — real location passes through.";
   });

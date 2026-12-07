@@ -116,6 +116,16 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
 
 .coords-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+.profile-row { display: flex; gap: 8px; align-items: flex-end; }
+.profile-row .profile-name-field { flex: 1; margin-top: 12px; }
+button.small { width: auto; margin: 0; padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+.danger-link {
+  background: transparent; border: 0; width: auto; margin: 6px 0 0; padding: 4px 2px;
+  color: var(--error); font-size: 12px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.danger-link:hover { background: transparent; text-decoration: underline; }
+.danger-link[hidden] { display: none !important; }
+
 button {
   width: 100%; padding: 11px; margin-top: 14px;
   border: 0; border-radius: 12px;

@@ -117,7 +117,7 @@ function load() {
     els.longitude.value = cfg.longitude;
     els.accuracy.value = cfg.accuracy_m;
     setPreset(cfg.profile_name || "", false);
-    els.status.textContent = cfg.enabled ? "Mask ON — reload tabs to apply." : "Mask OFF — real location passes through.";
+    els.status.textContent = cfg.enabled ? "Mask ON. Changes apply to open tabs." : "Mask OFF. Your real location passes through.";
   });
 }
 
@@ -142,7 +142,7 @@ function persistFromFields() {
     profile_name: currentPreset || "custom"
   };
   chrome.storage.local.set(payload, function () {
-    els.status.textContent = (payload.enabled ? "Saved — mask ON at " : "Saved — mask OFF. ") + lat + ", " + lon + ". Reload tabs.";
+    els.status.textContent = (payload.enabled ? "Saved — mask ON at " : "Saved — mask OFF. ") + lat + ", " + lon + ".";
     // Write-through: keep the CLI state in step when the sync server runs,
     // so `locamask status` and the browser never disagree. Offline is fine:
     // popup storage (above) is the fallback the content script uses then.
@@ -191,7 +191,7 @@ els.sync.addEventListener("click", function () {
         enabled: els.enabled.checked, latitude: lat, longitude: lon,
         accuracy_m: acc, profile_name: j.profile_name || "cli"
       }, function () {
-        els.status.textContent = "Synced from CLI: " + lat + ", " + lon + " (mask " + (els.enabled.checked ? "ON" : "OFF") + "). Reload tabs.";
+        els.status.textContent = "Synced from CLI: " + lat + ", " + lon + " (mask " + (els.enabled.checked ? "ON" : "OFF") + ").";
       });
     })
     .catch(function () {

@@ -20,16 +20,43 @@ var els = {
   error: document.getElementById("error"),
   status: document.getElementById("status"),
   save: document.getElementById("save"),
-  sync: document.getElementById("sync")
+  sync: document.getElementById("sync"),
+  newProfileName: document.getElementById("newProfileName"),
+  saveProfile: document.getElementById("saveProfile"),
+  deleteProfile: document.getElementById("deleteProfile")
 };
 
-var presetOptions = PRESETS.slice();
+var PROFILES_KEY = "locamask_profiles_v1";
+var userProfiles = {};  // name -> {latitude, longitude, accuracy_m}; standalone (no CLI needed)
+function allPresetOptions() {
+  var names = Object.keys(userProfiles).filter(function (n) {
+    return !PRESETS.some(function (b) { return b.name === n; });
+  }).sort();
+  return PRESETS.concat(names.map(function (n) {
+    var v = userProfiles[n];
+    return { name: n, latitude: v.latitude, longitude: v.longitude, accuracy_m: v.accuracy_m };
+  }));
+}
+function normalizeProfiles(raw) {
+  var out = {};
+  if (raw && typeof raw === "object") {
+    Object.keys(raw).forEach(function (name) {
+      var v = raw[name];
+      var lat = Number(v && v.latitude), lon = Number(v && v.longitude);
+      var acc = Number(v && v.accuracy_m);
+      if (isFinite(lat) && lat >= -90 && lat <= 90 && isFinite(lon) && lon >= -180 && lon <= 180) {
+        out[name] = { latitude: lat, longitude: lon, accuracy_m: isFinite(acc) && acc >= 0 ? acc : 25 };
+      }
+    });
+  }
+  return out;
+}
 var currentPreset = "";
 var CHECK_SVG = '<svg class="preset-check" viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function renderPresetOptions() {
   els.presetList.innerHTML = "";
-  presetOptions.forEach(function (p) {
+  allPresetOptions().forEach(function (p) {
     var li = document.createElement("li");
     li.setAttribute("role", "presentation");
     var b = document.createElement("button");
@@ -43,6 +70,7 @@ function renderPresetOptions() {
     b.addEventListener("click", function () {
       setPreset(p.name, true);
       closePresetList(); els.presetButton.focus();
+      persistFromFields();
     });
     li.appendChild(b); els.presetList.appendChild(li);
   });
@@ -50,13 +78,11 @@ function renderPresetOptions() {
 
 function setPreset(name, applyCoords) {
   currentPreset = name || "";
-  if (currentPreset && !presetOptions.some(function (p) { return p.name === currentPreset; })) {
-    presetOptions.push({ name: currentPreset, latitude: null, longitude: null });
-  }
   renderPresetOptions();
+  els.deleteProfile.hidden = !userProfiles[currentPreset];
   els.presetButtonText.textContent = currentPreset || "Select preset";
   if (applyCoords) {
-    var p = presetOptions.filter(function (x) { return x.name === currentPreset; })[0];
+    var p = allPresetOptions().filter(function (x) { return x.name === currentPreset; })[0];
     if (p && typeof p.latitude === "number") { els.latitude.value = p.latitude; els.longitude.value = p.longitude; }
   }
 }
@@ -82,7 +108,10 @@ setPreset("school-gate", false);
 function showError(msg) { els.error.textContent = msg || ""; els.status.textContent = ""; }
 
 function load() {
-  chrome.storage.local.get(DEFAULTS, function (cfg) {
+  var loadKeys = Object.assign({}, DEFAULTS);
+  loadKeys[PROFILES_KEY] = {};
+  chrome.storage.local.get(loadKeys, function (cfg) {
+    userProfiles = normalizeProfiles(cfg[PROFILES_KEY]);
     els.enabled.checked = !!cfg.enabled;
     els.latitude.value = cfg.latitude;
     els.longitude.value = cfg.longitude;
@@ -92,14 +121,21 @@ function load() {
   });
 }
 
-function persistFromFields() {
+function parseFields() {
   var lat = parseFloat(els.latitude.value);
   var lon = parseFloat(els.longitude.value);
   var acc = parseFloat(els.accuracy.value);
-  if (!isFinite(lat) || lat < -90 || lat > 90) { showError("Latitude must be between -90 and 90."); return false; }
-  if (!isFinite(lon) || lon < -180 || lon > 180) { showError("Longitude must be between -180 and 180."); return false; }
-  if (!isFinite(acc) || acc < 0) { showError("Accuracy must be 0 or more."); return false; }
+  if (!isFinite(lat) || lat < -90 || lat > 90) { showError("Latitude must be between -90 and 90."); return null; }
+  if (!isFinite(lon) || lon < -180 || lon > 180) { showError("Longitude must be between -180 and 180."); return null; }
+  if (!isFinite(acc) || acc < 0) { showError("Accuracy must be 0 or more."); return null; }
   showError("");
+  return { latitude: lat, longitude: lon, accuracy_m: acc };
+}
+
+function persistFromFields() {
+  var f = parseFields();
+  if (!f) return false;
+  var lat = f.latitude, lon = f.longitude, acc = f.accuracy_m;
   var payload = {
     enabled: els.enabled.checked,
     latitude: lat, longitude: lon, accuracy_m: acc,
@@ -175,7 +211,23 @@ function stepFieldValue(btn) {
   if (!isFinite(v)) v = 0;
   v = Math.min(max, Math.max(min, +(v + step).toFixed(dec + 2)));
   el.value = v.toFixed(dec);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
 }
+
+function markCustomIfEdited() {
+  if (!currentPreset || !userProfiles[currentPreset] && !PRESETS.some(function (x) { return x.name === currentPreset; })) return;
+  var p = allPresetOptions().filter(function (x) { return x.name === currentPreset; })[0];
+  if (!p || typeof p.latitude !== "number") return;
+  var lat = parseFloat(els.latitude.value), lon = parseFloat(els.longitude.value);
+  var acc = parseFloat(els.accuracy.value);
+  if (isFinite(lat) && isFinite(lon) && (lat !== p.latitude || lon !== p.longitude ||
+      (typeof p.accuracy_m === "number" && isFinite(acc) && acc !== p.accuracy_m))) {
+    setPreset("custom", false);
+  }
+}
+[els.latitude, els.longitude, els.accuracy].forEach(function (el) {
+  el.addEventListener("input", markCustomIfEdited);
+});
 document.querySelectorAll(".step-btn").forEach(function (btn) {
   var holdTimer = null, repeatTimer = null, pointerUsed = false;
   function stop() {
@@ -193,6 +245,37 @@ document.querySelectorAll(".step-btn").forEach(function (btn) {
   btn.addEventListener("click", function () {
     if (pointerUsed) { pointerUsed = false; return; }  // keyboard activation
     stepFieldValue(btn);
+  });
+});
+
+
+els.saveProfile.addEventListener("click", function () {
+  var name = els.newProfileName.value.trim();
+  if (!name) return showError("Type a name for this profile first.");
+  if (PRESETS.some(function (b) { return b.name === name; })) {
+    return showError('"' + name + '" is a built-in preset. Choose a different name.');
+  }
+  var f = parseFields();
+  if (!f) return;
+  userProfiles[name] = f;
+  var update = {}; update[PROFILES_KEY] = userProfiles;
+  chrome.storage.local.set(update, function () {
+    setPreset(name, false);
+    els.newProfileName.value = "";
+    showError("");
+    els.status.textContent = 'Saved profile "' + name + '". It stays on this browser even without the CLI.';
+  });
+});
+
+els.deleteProfile.addEventListener("click", function () {
+  if (!userProfiles[currentPreset]) return;
+  var name = currentPreset;
+  delete userProfiles[name];
+  var update = {}; update[PROFILES_KEY] = userProfiles;
+  chrome.storage.local.set(update, function () {
+    setPreset("custom", false);
+    showError("");
+    els.status.textContent = 'Deleted profile "' + name + '".';
   });
 });
 

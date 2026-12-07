@@ -73,3 +73,14 @@ Config itself is resolved by the background: it fetches
 `http://127.0.0.1:8765/location` in the privileged extension context
 (loopback fetch from an HTTPS page's content script is blocked as mixed
 content in Chromium) and falls back to popup storage.
+
+## Branding
+
+- **Palette:** deep navy `#0A1930` surface, gold `#E3B341` primary accent
+  (Save button, logo, focus rings, status), blue `#3D7BDB` secondary
+  (Sync button, links). Solid colours only — no gradients. System font
+  stack; press feedback is instant (`:active` scale) and disabled under
+  `prefers-reduced-motion`.
+- **Logo:** `assets/logo.svg` (source) rendered to `icon48.png` /
+  `icon128.png`. Pin geometry is based on Lucide's `map-pin` icon
+  (ISC License, https://lucide.dev), recoloured gold on navy.

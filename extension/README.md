@@ -79,6 +79,11 @@ content in Chromium) and falls back to popup storage.
 - **Shape:** the popup body is a rounded shell (18px radius, inset on a
   darker `#050D18` backdrop). Browsers own the popup *window's* outer
   corners, so the rounding lives on the UI shell inside it.
+- **Controls:** hand-built, not browser defaults — gold toggle switch for
+  Mask, custom step-up/step-down chevron buttons on every numeric field
+  (native spinners hidden; hold to repeat), and a custom Preset dropdown
+  with a gold check on the selected entry. All keyboard accessible
+  (focus rings, Esc closes the dropdown, arrow-focusable options).
 - **Palette:** deep navy `#0A1930` surface, gold `#E3B341` primary accent
   (Save button, logo, focus rings, status), blue `#3D7BDB` secondary
   (Sync button, links). Solid colours only — no gradients. System font

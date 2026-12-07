@@ -10,7 +10,7 @@ repository-code: "https://github.com/kingjethro999/locamask"
 authors:
   - family-names: "Jethro"
     given-names: "King"
-version: "0.24.0"
+version: "0.24.2"
 date-released: "2026-12-05"
 license: "MIT"
 keywords:

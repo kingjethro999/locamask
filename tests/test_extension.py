@@ -80,3 +80,9 @@ class TestBrandTheme(unittest.TestCase):
     def test_logo_svg_source_present(self):
         svg = (EXT/"assets"/"logo.svg").read_text(encoding="utf-8")
         self.assertIn("#E3B341", svg); self.assertIn("#0A1930", svg); self.assertIn("Lucide", svg)
+
+class TestRoundedShell(unittest.TestCase):
+    def test_popup_shell_is_rounded_and_inset(self):
+        css = (EXT/"popup.css").read_text(encoding="utf-8")
+        self.assertIn("border-radius: 18px", css)   # main shell
+        self.assertIn("padding: 8px", css)          # body inset creating the margin

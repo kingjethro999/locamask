@@ -12,6 +12,20 @@
   } catch (e) { /* fall through to window.__LOCAMASK__ */ }
   if (!cfg) cfg = window.__LOCAMASK__;
   if (!cfg || !window.navigator || !navigator.geolocation) return;
+
+  // Live config: the content script keeps a JSON script element
+  // (#__locamask_config__) updated (popup storage changes + CLI poll), so
+  // toggling `locamask off` or the popup switch applies WITHOUT reload.
+  function readCfg() {
+    try {
+      var el = document.getElementById("__locamask_config__");
+      if (el && el.textContent) {
+        var j = JSON.parse(el.textContent);
+        if (j && typeof j.latitude === "number") return j;
+      }
+    } catch (e) { /* fall back to the config captured at load */ }
+    return cfg;
+  }
   if (window.__LOCAMASK_INSTALLED__) return;
   window.__LOCAMASK_INSTALLED__ = true;
 
@@ -23,11 +37,12 @@
   var nextId = 1;
 
   function makePosition() {
+    var c = readCfg() || cfg;
     var jitter = 0.9 + Math.random() * 0.2; // ±10% accuracy jitter, like real GPS
     var coords = {
-      latitude: cfg.latitude,
-      longitude: cfg.longitude,
-      accuracy: Math.max(1, Math.round((cfg.accuracy_m || 25) * jitter)),
+      latitude: c.latitude,
+      longitude: c.longitude,
+      accuracy: Math.max(1, Math.round((c.accuracy_m || 25) * jitter)),
       altitude: null,
       altitudeAccuracy: null,
       heading: null,
@@ -44,7 +59,8 @@
 
   var masked = {
     getCurrentPosition: function (success, error, options) {
-      if (!cfg.enabled) {
+      var c = readCfg();
+      if (!c || !c.enabled) {
         if (origGet) return origGet(success, error, options);
         return denied(error);
       }
@@ -53,7 +69,8 @@
     },
     watchPosition: function (success, error, options) {
       var id = nextId++;
-      if (!cfg.enabled) {
+      var c = readCfg();
+      if (!c || !c.enabled) {
         return origWatch ? origWatch(success, error, options) : (denied(error), id);
       }
       watchers.set(id, success);

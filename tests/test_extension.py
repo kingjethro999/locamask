@@ -61,3 +61,22 @@ class TestCspSafeInjection(unittest.TestCase):
         for name in ("manifest.json", "manifest.firefox.json"):
             m = json.loads((EXT/name).read_text(encoding="utf-8"))
             self.assertIn("scripting", m["permissions"])
+
+class TestBrandTheme(unittest.TestCase):
+    def test_popup_theme_tokens(self):
+        css = (EXT/"popup.css").read_text(encoding="utf-8")
+        self.assertIn("--gold: #e3b341", css)
+        self.assertIn("--bg: #0a1930", css)
+        self.assertIn("prefers-reduced-motion", css)
+        self.assertIn("button:active", css)  # instant press feedback
+    def test_popup_header_uses_logo(self):
+        html = (EXT/"popup.html").read_text(encoding="utf-8")
+        self.assertIn("assets/icon48.png", html)
+    def test_icon_dimensions(self):
+        import struct
+        for name, size in (("icon48.png", 48), ("icon128.png", 128)):
+            data = (EXT/"assets"/name).read_bytes()
+            self.assertEqual(struct.unpack(">II", data[16:24]), (size, size))
+    def test_logo_svg_source_present(self):
+        svg = (EXT/"assets"/"logo.svg").read_text(encoding="utf-8")
+        self.assertIn("#E3B341", svg); self.assertIn("#0A1930", svg); self.assertIn("Lucide", svg)

@@ -59,13 +59,12 @@ locamask browser               # or launch Chrome/Chromium yourself (below)
 locamask browser firefox serve # shorthand: Firefox + sync server in one command
 ```
 
-Manual install (Chrome/Chromium/Edge/Brave): open `chrome://extensions`,
-enable **Developer mode**, **Load unpacked**, select the folder printed by
-`locamask extension-path`. Firefox: `about:debugging` → **This Firefox** →
-**Load Temporary Add-on** → choose `extension/manifest.firefox.json`
-(file filter: All Files). Firefox needs `background.scripts`, unlike
-Chrome's `service_worker`. Then **reload the map tab**. Temporary add-ons are removed when
-Firefox restarts. Reload it each launch, then reload your tabs.
+Install:
+
+- **Chrome / Chromium / Edge / Brave:** open `chrome://extensions`, enable **Developer mode**, **Load unpacked**, select the folder printed by `locamask extension-path` (or run `locamask browser` to launch with the extension pre-loaded).
+- **Firefox:** **now available on Firefox Add-ons (AMO)** — install directly from [addons.mozilla.org/addon/locamask](https://addons.mozilla.org/addon/locamask/). Permanent install, auto-updates, no temporary add-on reloads needed.
+
+Manual install (Chrome/Chromium/Edge/Brave): open `chrome://extensions`, enable **Developer mode**, **Load unpacked**, select the folder printed by `locamask extension-path`. Firefox (temporary): `about:debugging` → **This Firefox** → **Load Temporary Add-on…** → choose `extension/manifest.firefox.json` (file filter: All Files). Firefox uses `background.scripts`; Chrome's `manifest.json` uses `service_worker` and will be rejected by Firefox.
 
 In the extension popup you can toggle the mask, type coordinates, pick a
 preset, or save your own named profiles (create/apply/delete, stored in the

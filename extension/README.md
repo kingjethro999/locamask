@@ -10,9 +10,12 @@ popup (`popup.html`/`popup.js`, settings in `chrome.storage.local`).
   **Developer mode** → **Load unpacked** → select this `extension/` folder
   (or run `locamask extension-path` in the repo root; or `locamask browser`
   to launch a Chromium browser with it pre-loaded).
-- Firefox: `about:debugging#/runtime/this-firefox` → **Load Temporary
-  Add-on…** → select `extension/manifest.firefox.json` with the picker on **All Files** (Firefox uses `background.scripts`; Chrome's `manifest.json` uses `service_worker` and will be rejected by Firefox) (temporary: reloads needed
-  after browser restart; permanent install needs signing).
+- Firefox: **Now available on Firefox Add-ons (AMO)** — install directly from
+  [addons.mozilla.org/addon/locamask](https://addons.mozilla.org/addon/locamask/).
+  Or manual install: `about:debugging#/runtime/this-firefox` → **Load Temporary
+  Add-on…** → select `extension/manifest.firefox.json` (file filter: All Files).
+  Firefox uses `background.scripts`; Chrome's `manifest.json` uses
+  `service_worker` and will be rejected by Firefox.
 
 ## Files
 

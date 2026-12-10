@@ -27,7 +27,7 @@ body {
 }
 
 main {
-  width: 304px;               /* 304 + 2x8px body padding = 320px popup */
+  width: 450px;               /* 450px content + 2x8px body padding = 466px popup */
   padding: 18px 18px 16px;
   background: var(--bg);
   border: 1px solid var(--border);
